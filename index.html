@@ -18,7 +18,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Thanh tiêu đề chuẩn v2.5 -->
+    <!-- Thanh tiêu đề chính -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -30,24 +30,20 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-base sm:text-lg font-extrabold text-slate-900">IT License Auditor &amp; FOSS Migrator</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">v2.5 GitHub Ready</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">v2.5 Direct GUI</span>
                     </div>
                     <p class="text-xs text-slate-500">Kiểm tra bản quyền Windows, Office, AutoCAD, WinRAR, Foxit &bull; Phát triển bởi: <strong class="text-blue-600">pmanhtu135@gmail.com</strong></p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openRealScanModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    <span>Kiểm Tra Máy Thật</span>
-                </button>
                 <button onclick="openGithubModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                     <span>Đưa Lên GitHub &amp; Chia Sẻ</span>
                 </button>
                 <button onclick="exportAuditReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <span>Xuất Biên Bản</span>
+                    <span>Xuất Biên Bản (.CSV)</span>
                 </button>
             </div>
         </div>
@@ -56,38 +52,57 @@
     <!-- Nội dung chính -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1 w-full">
 
-        <!-- Khối thao tác chính -->
-        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-700">
+        <!-- Khối Tải Ứng Dụng Chạy Trực Tiếp (.BAT) + Hướng dẫn Unblock -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-700 space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="space-y-2 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-                        <span>Sẵn sàng cho Windows 10 / 11 (Không yêu cầu cài thêm Winget)</span>
+                        <span>Ứng dụng Windows độc lập (Không cần cài đặt)</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Rà Soát Bản Quyền Máy Trạm &amp; Chuyển Đổi Mã Nguồn Mở</h2>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Rà Soát Bản Quyền Trực Tiếp &amp; Chuyển Đổi Mã Nguồn Mở</h2>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Tải tệp <strong>AuditBanQuyen_Pro.bat</strong> (CMD chuẩn Windows) để quét trực tiếp máy tính, hoặc bấm <strong>Kiểm Tra Máy Thật</strong> để chạy 1 dòng lệnh CMD và dán kết quả phân tích tức thì.
+                        Tải tệp <strong>AuditBanQuyen_Direct.bat</strong> để mở giao diện kiểm tra trực tiếp trên Windows 10/11: xác định rõ bản quyền Windows, phát hiện phần mềm thương mại/vi phạm, gỡ bỏ trực tiếp, cài đặt phần mềm mã nguồn mở thay thế và xuất tệp <code>ket_qua_quet_may.json</code>.
                     </p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-                    <button onclick="downloadBatFile()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
+                    <button onclick="downloadDirectBat()" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Tải File Kiểm Tra (.BAT)</span>
+                        <span>Tải Ứng Dụng Chạy Trực Tiếp (.BAT)</span>
                     </button>
 
-                    <button onclick="document.getElementById('reportFileInput').click()" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer">
+                    <button onclick="document.getElementById('jsonFileInput').click()" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <span>Nạp Kết Quả (.TXT / .JSON)</span>
+                        <span>Nạp Kết Quả (.JSON)</span>
                     </button>
-                    <input type="file" id="reportFileInput" accept=".txt,.json" onchange="handleReportImport(event)" class="hidden">
+                    <input type="file" id="jsonFileInput" accept=".json" onchange="handleJsonImport(event)" class="hidden">
                 </div>
             </div>
 
-            <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-                <div>
-                    <strong class="text-amber-300">Lưu ý chạy file .BAT:</strong> Chuột phải vào <code class="text-white">AuditBanQuyen_Pro.bat</code> &rarr; <strong>Properties</strong> &rarr; tích <strong>Unblock</strong> &rarr; <strong>OK</strong> &rarr; nhấp đúp chuột chạy &rarr; bấm phím <strong>1</strong>.
+            <!-- Hướng dẫn gỡ chặn Windows Security (Unblock) 3 cách -->
+            <div class="bg-slate-950/60 border border-amber-400/30 rounded-2xl p-4 text-xs text-slate-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-bold text-amber-300 flex items-center gap-1.5">
+                        <span>Hướng dẫn mở khóa (Unblock) khi Windows báo "Your Internet security settings prevented one or more files from being opened":</span>
+                    </div>
+                    <button onclick="copyUnblockCmd()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] cursor-pointer">
+                        Sao chép lệnh PowerShell Unblock
+                    </button>
                 </div>
-                <button onclick="openRealScanModal()" class="text-sky-300 hover:text-sky-200 font-bold underline cursor-pointer">Hoặc chạy lệnh CMD không cần tải file &rarr;</button>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-slate-300">
+                    <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                        <strong class="text-white block mb-0.5">Cách 1 (Nhanh nhất):</strong>
+                        Chuột phải vào <code>AuditBanQuyen_Direct.bat</code> &rarr; <strong>Properties</strong> &rarr; tích <strong>Unblock</strong> ở góc dưới phải &rarr; <strong>Apply &rarr; OK</strong> &rarr; chạy <strong>Run as administrator</strong>.
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                        <strong class="text-white block mb-0.5">Cách 2 (Lệnh PowerShell):</strong>
+                        Mở PowerShell và chạy: <code class="text-emerald-300">Unblock-File -Path "$HOME\Desktop\AuditBanQuyen_Direct.bat"</code> (hoặc đường dẫn ổ <code>E:\Desktop\...</code>).
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                        <strong class="text-white block mb-0.5">Cách 3 (Desktop trên ổ E:\):</strong>
+                        Nhấn <code>Win + R</code> &rarr; gõ <code>inetcpl.cpl</code> &rarr; thẻ <strong>Security &rarr; Local intranet &rarr; Sites &rarr; Advanced</strong> &rarr; thêm <code>file://E:</code> &rarr; <strong>Add &rarr; OK</strong>.
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -183,11 +198,9 @@
 
         <!-- Kho Phần Mềm Mã Nguồn Mở Thay Thế -->
         <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 shadow-2xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900">Kho Phần Mềm Mã Nguồn Mở Thay Thế (Miễn Phí 100%)</h3>
-                    <p class="text-xs text-slate-500">Các giải pháp mã nguồn mở hợp pháp cho doanh nghiệp, cơ quan nhà nước — bấm <strong>Trang tải</strong> để tải trực tiếp từ nhà phát triển.</p>
-                </div>
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Kho Phần Mềm Mã Nguồn Mở Thay Thế (Miễn Phí 100%)</h3>
+                <p class="text-xs text-slate-500">Các giải pháp mã nguồn mở hợp pháp cho doanh nghiệp, cơ quan nhà nước — bấm <strong>Trang tải</strong> để tải trực tiếp từ nhà phát triển.</p>
             </div>
             <div id="fossGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
         </section>
@@ -201,40 +214,6 @@
         </div>
     </footer>
 
-    <!-- Hộp thoại Kiểm Tra Máy Thật (Dùng lệnh chuẩn Windows không cần winget) -->
-    <div id="realScanModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="bg-blue-600 text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="text-sm sm:text-base font-bold">Kiểm Tra Máy Thật Bằng Lệnh Windows CMD (Không Cần Winget)</h3>
-                <button onclick="closeRealScanModal()" class="text-white/80 hover:text-white cursor-pointer font-bold">✕</button>
-            </div>
-            <div class="p-5 space-y-4 text-xs text-slate-700">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-900">Bước 1: Sao chép lệnh và dán vào cửa sổ Command Prompt (CMD)</span>
-                        <button onclick="copyRealScanCmd()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer shrink-0">
-                            Sao Chép Lệnh Kiểm Tra
-                        </button>
-                    </div>
-                    <pre id="realScanCmdBox" class="bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 rounded-lg overflow-x-auto whitespace-pre-wrap">(echo ===HOSTNAME=== &amp; hostname &amp; echo ===SLMGR_DLI=== &amp; cscript //nologo %windir%\system32\slmgr.vbs /dli &amp; echo ===SLMGR_XPR=== &amp; cscript //nologo %windir%\system32\slmgr.vbs /xpr &amp; echo ===REG_APPS=== &amp; reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /v DisplayName 2&gt;nul &amp; reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /v DisplayName 2&gt;nul &amp; reg query "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /v DisplayName 2&gt;nul) | clip</pre>
-                    <p class="text-[11px] text-slate-500">Mở <strong>CMD</strong> (nhấn phím Windows &rarr; gõ <code>cmd</code> &rarr; Enter) &rarr; dán lệnh trên &rarr; nhấn <strong>Enter</strong>. Chờ 3 giây cho dấu nháy hiện lại, toàn bộ kết quả đã tự động chép vào Clipboard.</p>
-                </div>
-
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label class="font-bold text-slate-900">Bước 2: Dán kết quả (Ctrl + V) vào ô dưới đây rồi bấm Phân Tích:</label>
-                        <button onclick="document.getElementById('realScanInput').value=''" class="text-[11px] text-slate-500 hover:text-slate-800 underline cursor-pointer">Xóa ô nhập</button>
-                    </div>
-                    <textarea id="realScanInput" rows="7" placeholder="Nhấn Ctrl + V để dán kết quả vừa quét từ Command Prompt vào đây..." class="w-full p-3 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-                </div>
-            </div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                <button onclick="closeRealScanModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer">Đóng</button>
-                <button onclick="analyzePastedCmdOutput()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Phân Tích Kết Quả Ngay</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Hộp thoại Đưa Lên GitHub & Chia Sẻ -->
     <div id="githubModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -243,7 +222,7 @@
                 <button onclick="closeGithubModal()" class="text-white/80 hover:text-white cursor-pointer font-bold">✕</button>
             </div>
             <div class="p-5 space-y-3 text-xs text-slate-700">
-                <p>Mã nguồn <strong>index.html</strong> thuần web tĩnh, không nhúng PowerShell nên upload lên GitHub Pages an toàn và ổn định.</p>
+                <p>Mã nguồn <strong>index.html</strong> được đóng gói an toàn để bạn cập nhật lên GitHub Pages và chia sẻ cho mọi người.</p>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
                     <div class="font-bold text-slate-900">Cách cập nhật nhanh lên GitHub:</div>
                     <div>1. Bấm nút <strong>Sao Chép Mã HTML (index.html)</strong> bên dưới.</div>
@@ -275,142 +254,381 @@
     <!-- Thông báo nổi -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold"></div>
 
-    <!-- Kịch bản CMD thuần túy cho tệp AuditBanQuyen_Pro.bat -->
-    <script id="auditBatTemplate" type="application/json">
-    {
-        "lines": [
-            "@echo off",
-            "chcp 65001 >nul",
-            "title Kiem Tra Ban Quyen Phan Mem - pmanhtu135@gmail.com",
-            "color 0F",
-            "",
-            ":MENU",
-            "cls",
-            "echo ============================================================================",
-            "echo   CONG CU KIEM TRA BAN QUYEN PHAN MEM (CHUAN WINDOWS CMD THUAN TUY)",
-            "echo   Phat trien: pmanhtu135@gmail.com",
-            "echo ============================================================================",
-            "echo.",
-            "echo   [1] Quet ban quyen Windows va danh sach phan mem tren may",
-            "echo   [2] Mo trinh Go bo phan mem cua Windows (Programs and Features)",
-            "echo   [3] Mo trang tai phan mem ma nguon mo thay the (7-Zip, LibreOffice...)",
-            "echo   [4] Mo file bao cao gan nhat (Desktop\\BaoCao_BanQuyen.txt)",
-            "echo   [0] Thoat",
-            "echo.",
-            "set \"choice=\"",
-            "set /p \"choice=Nhap lua chon cua ban (0-4) roi nhan Enter: \"",
-            "",
-            "if \"%choice%\"==\"1\" goto SCAN",
-            "if \"%choice%\"==\"2\" goto UNINSTALL",
-            "if \"%choice%\"==\"3\" goto FOSS_MENU",
-            "if \"%choice%\"==\"4\" goto OPEN_REPORT",
-            "if \"%choice%\"==\"0\" exit /b",
-            "goto MENU",
-            "",
-            ":SCAN",
-            "cls",
-            "set \"REPORT=%USERPROFILE%\\Desktop\\BaoCao_BanQuyen.txt\"",
-            "echo Dang kiem tra ban quyen Windows va danh sach phan mem, vui long cho...",
-            "echo.",
-            "",
-            "echo ============================================================================ > \"%REPORT%\"",
-            "echo BAO CAO KIEM TRA BAN QUYEN MAY TRAM >> \"%REPORT%\"",
-            "echo May tinh   : %COMPUTERNAME% >> \"%REPORT%\"",
-            "echo Nguoi dung : %USERNAME% >> \"%REPORT%\"",
-            "echo Thoi gian  : %DATE% %TIME% >> \"%REPORT%\"",
-            "echo ============================================================================ >> \"%REPORT%\"",
-            "echo. >> \"%REPORT%\"",
-            "echo [1] THONG TIN BAN QUYEN WINDOWS - SLMGR /DLI: >> \"%REPORT%\"",
-            "echo ---------------------------------------------------------------------------- >> \"%REPORT%\"",
-            "",
-            "cscript //nologo \"%SystemRoot%\\System32\\slmgr.vbs\" /dli >> \"%REPORT%\" 2>&1",
-            "",
-            "echo. >> \"%REPORT%\"",
-            "echo [2] THOI HAN KICH HOAT WINDOWS - SLMGR /XPR: >> \"%REPORT%\"",
-            "echo ---------------------------------------------------------------------------- >> \"%REPORT%\"",
-            "",
-            "cscript //nologo \"%SystemRoot%\\System32\\slmgr.vbs\" /xpr >> \"%REPORT%\" 2>&1",
-            "",
-            "echo. >> \"%REPORT%\"",
-            "echo [3] DANH SACH PHAN MEM DA CAI DAT TREN MAY - REGISTRY: >> \"%REPORT%\"",
-            "echo ---------------------------------------------------------------------------- >> \"%REPORT%\"",
-            "",
-            "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\" /s /v DisplayName 2>nul | findstr /i \"DisplayName\" >> \"%REPORT%\"",
-            "reg query \"HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\" /s /v DisplayName 2>nul | findstr /i \"DisplayName\" >> \"%REPORT%\"",
-            "reg query \"HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\" /s /v DisplayName 2>nul | findstr /i \"DisplayName\" >> \"%REPORT%\"",
-            "",
-            "echo === KET LUAN BAN QUYEN WINDOWS ===",
-            "findstr /i \"License Status: Licensed\" \"%REPORT%\" >nul",
-            "if not errorlevel 1 echo [KET LUAN]: WINDOWS CO BAN QUYEN - DA ACTIVE CHINH THONG",
-            "if errorlevel 1 echo [KET LUAN]: WINDOWS CHUA ACTIVE HOAC KHONG PHAI BAN QUYEN",
-            "echo.",
-            "cscript //nologo \"%SystemRoot%\\System32\\slmgr.vbs\" /dli",
-            "cscript //nologo \"%SystemRoot%\\System32\\slmgr.vbs\" /xpr",
-            "echo.",
-            "echo === CAC PHAN MEM THUONG MAI / CAN LUU Y PHAT HIEN TREN MAY ===",
-            "findstr /i \"AutoCAD Autodesk WinRAR Foxit Snagit Docker UltraViewer CapCut Office\" \"%REPORT%\"",
-            "if errorlevel 1 echo Khong phat hien phan mem trong nhom canh bao nhanh.",
-            "echo.",
-            "echo ============================================================================",
-            "echo Da luu bao cao day du tai: %REPORT%",
-            "echo ============================================================================",
-            "echo.",
-            "set \"opennow=\"",
-            "set /p \"opennow=Ban co muon mo file bao cao bang Notepad ngay khong? (Y/N): \"",
-            "if /i \"%opennow%\"==\"Y\" start \"\" notepad \"%REPORT%\"",
-            "pause",
-            "goto MENU",
-            "",
-            ":UNINSTALL",
-            "echo Dang mo cua so Programs and Features cua Windows...",
-            "start \"\" appwiz.cpl",
-            "pause",
-            "goto MENU",
-            "",
-            ":FOSS_MENU",
-            "cls",
-            "echo ============================================================================",
-            "echo   TRANG TAI CHINH THUC PHAN MEM MA NGUON MO THAY THE (MIEN PHI 100%%)",
-            "echo ============================================================================",
-            "echo.",
-            "echo   [1] 7-Zip          (Thay the WinRAR)",
-            "echo   [2] LibreOffice    (Thay the Microsoft Office)",
-            "echo   [3] OnlyOffice     (Thay the Microsoft Office)",
-            "echo   [4] LibreCAD       (Thay the AutoCAD 2D)",
-            "echo   [5] FreeCAD        (Thay the AutoCAD 2D/3D)",
-            "echo   [6] SumatraPDF     (Thay the Foxit Reader)",
-            "echo   [7] PDFsam Basic   (Thay the Foxit PDF Editor)",
-            "echo   [8] ShareX         (Thay the Snagit)",
-            "echo   [9] RustDesk       (Thay the UltraViewer)",
-            "echo   [0] Quay lai Menu chinh",
-            "echo.",
-            "set \"foss=\"",
-            "set /p \"foss=Chon phan mem muon mo trang tai (0-9): \"",
-            "",
-            "if \"%foss%\"==\"1\" start \"\" \"https://www.7-zip.org/download.html\"",
-            "if \"%foss%\"==\"2\" start \"\" \"https://www.libreoffice.org/download/download-libreoffice/\"",
-            "if \"%foss%\"==\"3\" start \"\" \"https://www.onlyoffice.com/download-desktop.aspx\"",
-            "if \"%foss%\"==\"4\" start \"\" \"https://librecad.org/\"",
-            "if \"%foss%\"==\"5\" start \"\" \"https://www.freecad.org/downloads.php\"",
-            "if \"%foss%\"==\"6\" start \"\" \"https://www.sumatrapdfreader.org/download-free-pdf-viewer\"",
-            "if \"%foss%\"==\"7\" start \"\" \"https://pdfsam.org/download-pdfsam-basic/\"",
-            "if \"%foss%\"==\"8\" start \"\" \"https://getsharex.com/\"",
-            "if \"%foss%\"==\"9\" start \"\" \"https://rustdesk.com/\"",
-            "if \"%foss%\"==\"0\" goto MENU",
-            "goto FOSS_MENU",
-            "",
-            ":OPEN_REPORT",
-            "set \"REPORT=%USERPROFILE%\\Desktop\\BaoCao_BanQuyen.txt\"",
-            "if exist \"%REPORT%\" goto DO_OPEN_REPORT",
-            "echo Chua co file bao cao. Vui long chon [1] de quet he thong truoc.",
-            "pause",
-            "goto MENU",
-            "",
-            ":DO_OPEN_REPORT",
-            "start \"\" notepad \"%REPORT%\"",
-            "goto MENU"
-        ]
-    }
+    <!-- Dữ liệu kịch bản AuditBanQuyen_Direct.bat -->
+    <script id="directBatData" type="application/json">
+    [
+        "@echo off",
+        "chcp 65001 >nul",
+        "title IT License Auditor & FOSS Migrator - AuditBanQuyen_Direct",
+        "set \"BAT_SELF=%~f0\"",
+        "powershell -NoProfile -STA -Command \"$lines = Get-Content -LiteralPath $env:BAT_SELF -Encoding UTF8; $idx = [Array]::IndexOf($lines, '###PS_START###'); if ($idx -ge 0) { $code = ($lines[($idx+1)..($lines.Length-1)] -join \\\"`r`n\\\"); Invoke-Expression $code }\"",
+        "if errorlevel 1 (",
+        "    echo.",
+        "    echo [LOI] Khong the khoi chay giao dien. Vui long kiem tra quyen Unblock hoac chay Run as administrator.",
+        "    pause",
+        ")",
+        "goto :EOF",
+        "###PS_START###",
+        "Add-Type -AssemblyName System.Windows.Forms",
+        "Add-Type -AssemblyName System.Drawing",
+        "[System.Windows.Forms.Application]::EnableVisualStyles()",
+        "",
+        "$script:AuditData = $null",
+        "$script:RawItems = @()",
+        "",
+        "function Get-SystemAudit {",
+        "    $hostName = $env:COMPUTERNAME",
+        "    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue",
+        "    $osName = if ($osInfo) { $osInfo.Caption } else { 'Windows OS' }",
+        "",
+        "    $slp = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.ApplicationID -eq '55c92734-d682-4d71-983e-d6ec3f16059f' -and $_.PartialProductKey }",
+        "    $licensedProduct = $slp | Where-Object { $_.LicenseStatus -eq 1 } | Select-Object -First 1",
+        "    $anyProduct = if ($licensedProduct) { $licensedProduct } else { $slp | Select-Object -First 1 }",
+        "",
+        "    $crackFound = $false",
+        "    $crackReasons = @()",
+        "    $ifeoPath = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\SppExtComObj.exe'",
+        "    if (Test-Path $ifeoPath) {",
+        "        $dbg = (Get-ItemProperty -Path $ifeoPath -Name 'Debugger' -ErrorAction SilentlyContinue).Debugger",
+        "        if ($dbg) { $crackFound = $true; $crackReasons += 'IFEO Debugger Hijack' }",
+        "    }",
+        "    foreach ($f in @(\"$env:SystemRoot\\System32\\SppExtComObjHook.dll\", \"$env:SystemRoot\\System32\\SppExtComObjPatcher.exe\", \"$env:SystemRoot\\SECOH-QAD.exe\")) {",
+        "        if (Test-Path $f) { $crackFound = $true; $crackReasons += (Split-Path $f -Leaf) }",
+        "    }",
+        "",
+        "    $isLicensed = ($null -ne $licensedProduct) -and (-not $crackFound)",
+        "    $channel = if ($anyProduct) { $anyProduct.Description } else { 'Không xác định' }",
+        "    $pKey = if ($anyProduct) { $anyProduct.PartialProductKey } else { 'N/A' }",
+        "    $slService = Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue",
+        "    $biosDesc = if ($slService -and $slService.OA3xOriginalProductKeyDescription) { $slService.OA3xOriginalProductKeyDescription } else { 'Không tích hợp key OEM trong BIOS' }",
+        "",
+        "    $winDetail = if ($crackFound) {",
+        "        \"Phát hiện dấu hiệu bẻ khóa: $($crackReasons -join ', ')\"",
+        "    } elseif ($isLicensed) {",
+        "        \"Kênh: $channel | Key cuối: $pKey | BIOS OEM: $biosDesc\"",
+        "    } else {",
+        "        \"Chưa kích hoạt bản quyền hợp lệ (LicenseStatus != 1)\"",
+        "    }",
+        "",
+        "    $items = New-Object System.Collections.ArrayList",
+        "    [void]$items.Add([PSCustomObject]@{",
+        "        name = $osName",
+        "        version = if ($osInfo) { $osInfo.Version } else { 'Windows' }",
+        "        layer = 'Hệ điều hành (WMI / SLMGR)'",
+        "        category = 'os'",
+        "        status = if ($isLicensed) { 'compliant' } else { 'violation' }",
+        "        verdictBadge = if ($isLicensed) { 'CÓ BẢN QUYỀN — ĐÃ ACTIVE' } else { 'KHÔNG PHẢI BẢN QUYỀN' }",
+        "        evidence = $winDetail",
+        "        fossAlt = 'Hệ điều hành chính'",
+        "        uninstallStr = ''",
+        "    })",
+        "",
+        "    $regPaths = @(",
+        "        'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',",
+        "        'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',",
+        "        'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'",
+        "    )",
+        "    $seen = @{}",
+        "    $rawApps = Get-ItemProperty -Path $regPaths -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent -and -not $_.ParentKeyName }",
+        "    foreach ($app in $rawApps) {",
+        "        $n = $app.DisplayName.Trim()",
+        "        if ($seen.ContainsKey($n.ToLower())) { continue }",
+        "        if ($n -match 'Microsoft Visual C\\+\\+|\\.NET|Windows SDK|Update for|Security Update|KB\\d{6,}') { continue }",
+        "        $seen[$n.ToLower()] = $true",
+        "",
+        "        $ver = if ($app.DisplayVersion) { $app.DisplayVersion } else { 'N/A' }",
+        "        $uStr = if ($app.QuietUninstallString) { $app.QuietUninstallString } elseif ($app.UninstallString) { $app.UninstallString } else { '' }",
+        "        $layer = 'Ngoài danh mục chuẩn'; $cat = 'unclassified'; $st = 'unclassified'; $badge = 'CHƯA PHÂN LOẠI'; $ev = 'Ứng dụng ngoài danh mục chuẩn — xác minh nghiệp vụ nếu do đơn vị cấp.'; $foss = 'Xác minh nguồn gốc'",
+        "",
+        "        if ($n -match 'AutoCAD|Autodesk') {",
+        "            $layer = 'Đồ họa / Kỹ thuật'; $cat = 'cad'; $st = 'violation'; $badge = 'CẦN THUÊ BAO HỢP LỆ (Cao)'; $ev = 'Phần mềm thương mại trọng điểm bắt buộc có thuê bao Autodesk còn hạn.'; $foss = 'LibreCAD / FreeCAD'",
+        "        } elseif ($n -match 'Microsoft 365|Microsoft Office') {",
+        "            $layer = 'Bộ văn phòng (Office)'; $cat = 'office'; $st = 'warning'; $badge = 'CẦN ĐỐI CHIẾU BẢN QUYỀN'; $ev = 'Kiểm tra chứng từ bản quyền và kênh kích hoạt Office.'; $foss = 'LibreOffice / OnlyOffice'",
+        "        } elseif ($n -match 'Foxit PDF Editor|Foxit PhantomPDF') {",
+        "            $layer = 'Xử lý PDF thương mại'; $cat = 'cad'; $st = 'violation'; $badge = 'PHẦN MỀM TRẢ PHÍ'; $ev = 'Bản Foxit Editor trả phí — cần chứng từ license.'; $foss = 'PDFsam Basic'",
+        "        } elseif ($n -match 'Foxit PDF Reader') {",
+        "            $layer = 'Đọc PDF miễn phí'; $cat = 'cad'; $st = 'compliant'; $badge = 'HỢP LỆ (Miễn phí)'; $ev = 'Bản Foxit Reader miễn phí hợp pháp.'; $foss = 'SumatraPDF'",
+        "        } elseif ($n -match 'WinRAR') {",
+        "            $layer = 'Tiện ích hệ thống'; $cat = 'utility'; $st = 'warning'; $badge = 'PHẦN MỀM THƯƠNG MẠI'; $ev = 'Nên gỡ bỏ và chuyển sang 7-Zip miễn phí.'; $foss = '7-Zip'",
+        "        } elseif ($n -match 'Snagit') {",
+        "            $layer = 'Tiện ích chụp màn hình'; $cat = 'utility'; $st = 'warning'; $badge = 'PHẦN MỀM THƯƠNG MẠI'; $ev = 'Phần mềm trả phí — có thể thay bằng ShareX.'; $foss = 'ShareX'",
+        "        } elseif ($n -match 'Docker Desktop') {",
+        "            $layer = 'Công cụ lập trình'; $cat = 'utility'; $st = 'warning'; $badge = 'TRẢ PHÍ TỔ CHỨC LỚN'; $ev = 'Tổ chức lớn phải mua Docker Business.'; $foss = 'Podman Desktop'",
+        "        } elseif ($n -match 'UltraViewer|Chrome Remote Desktop|TeamViewer|AnyDesk') {",
+        "            $layer = 'An toàn thông tin'; $cat = 'security'; $st = 'warning'; $badge = 'RỦI RO ATTT'; $ev = 'Phần mềm điều khiển từ xa trên máy cơ quan.'; $foss = 'RustDesk nội bộ'",
+        "        } elseif ($n -match 'CapCut') {",
+        "            $layer = 'Ứng dụng cá nhân'; $cat = 'security'; $st = 'warning'; $badge = 'ỨNG DỤNG CÁ NHÂN'; $ev = 'Ứng dụng cá nhân nên gỡ bỏ trên máy cơ quan.'; $foss = 'Kdenlive'",
+        "        } elseif ($n -match '7-Zip|LibreOffice|ONLYOFFICE|LibreCAD|FreeCAD|SumatraPDF|PDFsam|ShareX|Podman|RustDesk|Kdenlive|GIMP|Inkscape|VLC|Notepad\\+\\+') {",
+        "            $layer = 'Mã nguồn mở (FOSS)'; $cat = 'utility'; $st = 'compliant'; $badge = 'HỢP LỆ (Mã nguồn mở)'; $ev = 'Phần mềm mã nguồn mở miễn phí 100%.'; $foss = 'Đã chuẩn hóa'",
+        "        }",
+        "",
+        "        [void]$items.Add([PSCustomObject]@{",
+        "            name = $n",
+        "            version = $ver",
+        "            layer = $layer",
+        "            category = $cat",
+        "            status = $st",
+        "            verdictBadge = $badge",
+        "            evidence = $ev",
+        "            fossAlt = $foss",
+        "            uninstallStr = $uStr",
+        "        })",
+        "    }",
+        "",
+        "    return [PSCustomObject]@{",
+        "        hostName = $hostName",
+        "        osName = $osName",
+        "        winLicenseVerdict = if ($isLicensed) { 'licensed' } else { 'unlicensed' }",
+        "        winLicenseDetail = $winDetail",
+        "        scanTime = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
+        "        items = $items",
+        "    }",
+        "}",
+        "",
+        "$form = New-Object System.Windows.Forms.Form",
+        "$form.Text = 'IT License Auditor & FOSS Migrator v2.5 — Kiểm Tra Trực Tiếp (pmanhtu135@gmail.com)'",
+        "$form.Size = New-Object System.Drawing.Size(1120, 700)",
+        "$form.StartPosition = 'CenterScreen'",
+        "$form.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)",
+        "$form.BackColor = [System.Drawing.Color]::FromArgb(248, 250, 252)",
+        "",
+        "$bannerPanel = New-Object System.Windows.Forms.Panel",
+        "$bannerPanel.Location = New-Object System.Drawing.Point(16, 14)",
+        "$bannerPanel.Size = New-Object System.Drawing.Size(1072, 74)",
+        "$bannerPanel.BorderStyle = 'FixedSingle'",
+        "$form.Controls.Add($bannerPanel)",
+        "",
+        "$lblWinVerdict = New-Object System.Windows.Forms.Label",
+        "$lblWinVerdict.Location = New-Object System.Drawing.Point(14, 10)",
+        "$lblWinVerdict.Size = New-Object System.Drawing.Size(1040, 26)",
+        "$lblWinVerdict.Font = New-Object System.Drawing.Font('Segoe UI', 11.5, [System.Drawing.FontStyle]::Bold)",
+        "$bannerPanel.Controls.Add($lblWinVerdict)",
+        "",
+        "$lblWinDetail = New-Object System.Windows.Forms.Label",
+        "$lblWinDetail.Location = New-Object System.Drawing.Point(14, 40)",
+        "$lblWinDetail.Size = New-Object System.Drawing.Size(1040, 24)",
+        "$lblWinDetail.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)",
+        "$bannerPanel.Controls.Add($lblWinDetail)",
+        "",
+        "$grid = New-Object System.Windows.Forms.DataGridView",
+        "$grid.Location = New-Object System.Drawing.Point(16, 100)",
+        "$grid.Size = New-Object System.Drawing.Size(1072, 470)",
+        "$grid.ReadOnly = $true",
+        "$grid.AllowUserToAddRows = $false",
+        "$grid.SelectionMode = 'FullRowSelect'",
+        "$grid.MultiSelect = $false",
+        "$grid.RowHeadersVisible = $false",
+        "$grid.AutoSizeColumnsMode = 'Fill'",
+        "$grid.BackgroundColor = [System.Drawing.Color]::White",
+        "$grid.BorderStyle = 'FixedSingle'",
+        "[void]$grid.Columns.Add('colName', 'Tên Phần Mềm')",
+        "[void]$grid.Columns.Add('colVer', 'Phiên Bản')",
+        "[void]$grid.Columns.Add('colLayer', 'Lớp Kiểm Tra')",
+        "[void]$grid.Columns.Add('colBadge', 'Kết Luận Bản Quyền')",
+        "[void]$grid.Columns.Add('colEv', 'Chi Tiết / Bằng Chứng')",
+        "[void]$grid.Columns.Add('colFoss', 'Đề Xuất FOSS')",
+        "$grid.Columns[0].FillWeight = 22",
+        "$grid.Columns[1].FillWeight = 10",
+        "$grid.Columns[2].FillWeight = 16",
+        "$grid.Columns[3].FillWeight = 18",
+        "$grid.Columns[4].FillWeight = 22",
+        "$grid.Columns[5].FillWeight = 12",
+        "$form.Controls.Add($grid)",
+        "",
+        "$btnScan = New-Object System.Windows.Forms.Button",
+        "$btnScan.Text = '1. Quét Lại Hệ Thống'",
+        "$btnScan.Location = New-Object System.Drawing.Point(16, 586)",
+        "$btnScan.Size = New-Object System.Drawing.Size(170, 40)",
+        "$btnScan.BackColor = [System.Drawing.Color]::FromArgb(37, 99, 235)",
+        "$btnScan.ForeColor = [System.Drawing.Color]::White",
+        "$btnScan.FlatStyle = 'Flat'",
+        "$btnScan.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)",
+        "$form.Controls.Add($btnScan)",
+        "",
+        "$btnRemove = New-Object System.Windows.Forms.Button",
+        "$btnRemove.Text = '2. Gỡ Bỏ Phần Mềm Chọn'",
+        "$btnRemove.Location = New-Object System.Drawing.Point(198, 586)",
+        "$btnRemove.Size = New-Object System.Drawing.Size(195, 40)",
+        "$btnRemove.BackColor = [System.Drawing.Color]::FromArgb(225, 29, 72)",
+        "$btnRemove.ForeColor = [System.Drawing.Color]::White",
+        "$btnRemove.FlatStyle = 'Flat'",
+        "$btnRemove.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)",
+        "$form.Controls.Add($btnRemove)",
+        "",
+        "$cmbFoss = New-Object System.Windows.Forms.ComboBox",
+        "$cmbFoss.Location = New-Object System.Drawing.Point(408, 591)",
+        "$cmbFoss.Size = New-Object System.Drawing.Size(230, 32)",
+        "$cmbFoss.DropDownStyle = 'DropDownList'",
+        "$fossCatalog = @(",
+        "    @{ Label = '7-Zip (Thay WinRAR)'; Id = '7zip.7zip'; Url = 'https://www.7-zip.org/download.html' },",
+        "    @{ Label = 'LibreOffice (Thay Office)'; Id = 'TheDocumentFoundation.LibreOffice'; Url = 'https://www.libreoffice.org/download/download-libreoffice/' },",
+        "    @{ Label = 'OnlyOffice (Thay Office)'; Id = 'ONLYOFFICE.DesktopEditors'; Url = 'https://www.onlyoffice.com/download-desktop.aspx' },",
+        "    @{ Label = 'LibreCAD (Thay AutoCAD 2D)'; Id = 'LibreCAD.LibreCAD'; Url = 'https://librecad.org/' },",
+        "    @{ Label = 'FreeCAD (Thay AutoCAD 3D)'; Id = 'FreeCAD.FreeCAD'; Url = 'https://www.freecad.org/downloads.php' },",
+        "    @{ Label = 'SumatraPDF (Thay Foxit Reader)'; Id = 'SumatraPDF.SumatraPDF'; Url = 'https://www.sumatrapdfreader.org/download-free-pdf-viewer' },",
+        "    @{ Label = 'PDFsam Basic (Thay Foxit Editor)'; Id = 'PDFsam.PDFsam'; Url = 'https://pdfsam.org/download-pdfsam-basic/' },",
+        "    @{ Label = 'ShareX (Thay Snagit)'; Id = 'ShareX.ShareX'; Url = 'https://getsharex.com/' },",
+        "    @{ Label = 'Podman Desktop (Thay Docker)'; Id = 'RedHat.Podman-Desktop'; Url = 'https://podman-desktop.io/' },",
+        "    @{ Label = 'RustDesk (Thay UltraViewer)'; Id = 'RustDesk.RustDesk'; Url = 'https://rustdesk.com/' },",
+        "    @{ Label = 'Kdenlive (Thay CapCut)'; Id = 'KDE.Kdenlive'; Url = 'https://kdenlive.org/en/download/' }",
+        ")",
+        "foreach ($fc in $fossCatalog) { [void]$cmbFoss.Items.Add($fc.Label) }",
+        "$cmbFoss.SelectedIndex = 0",
+        "$form.Controls.Add($cmbFoss)",
+        "",
+        "$btnInstallFoss = New-Object System.Windows.Forms.Button",
+        "$btnInstallFoss.Text = '3. Cài Đặt FOSS'",
+        "$btnInstallFoss.Location = New-Object System.Drawing.Point(646, 586)",
+        "$btnInstallFoss.Size = New-Object System.Drawing.Size(165, 40)",
+        "$btnInstallFoss.BackColor = [System.Drawing.Color]::FromArgb(5, 150, 105)",
+        "$btnInstallFoss.ForeColor = [System.Drawing.Color]::White",
+        "$btnInstallFoss.FlatStyle = 'Flat'",
+        "$btnInstallFoss.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)",
+        "$form.Controls.Add($btnInstallFoss)",
+        "",
+        "$btnExport = New-Object System.Windows.Forms.Button",
+        "$btnExport.Text = '4. Xuất JSON & CSV'",
+        "$btnExport.Location = New-Object System.Drawing.Point(824, 586)",
+        "$btnExport.Size = New-Object System.Drawing.Size(175, 40)",
+        "$btnExport.BackColor = [System.Drawing.Color]::FromArgb(15, 23, 42)",
+        "$btnExport.ForeColor = [System.Drawing.Color]::White",
+        "$btnExport.FlatStyle = 'Flat'",
+        "$btnExport.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold)",
+        "$form.Controls.Add($btnExport)",
+        "",
+        "$btnClose = New-Object System.Windows.Forms.Button",
+        "$btnClose.Text = 'Thoát'",
+        "$btnClose.Location = New-Object System.Drawing.Point(1010, 586)",
+        "$btnClose.Size = New-Object System.Drawing.Size(78, 40)",
+        "$btnClose.FlatStyle = 'Flat'",
+        "$btnClose.Add_Click({ $form.Close() })",
+        "$form.Controls.Add($btnClose)",
+        "",
+        "function Export-AuditFiles {",
+        "    param($DataObj, [bool]$Silent = $false)",
+        "    $desk = [Environment]::GetFolderPath('Desktop')",
+        "    if (-not (Test-Path $desk)) { $desk = \"$env:USERPROFILE\\Desktop\" }",
+        "    $jsonPath = Join-Path $desk 'ket_qua_quet_may.json'",
+        "    $csvPath = Join-Path $desk 'BaoCao_BanQuyen_MayTram.csv'",
+        "",
+        "    $cleanItems = $DataObj.items | ForEach-Object {",
+        "        [PSCustomObject]@{",
+        "            name = $_.name; version = $_.version; layer = $_.layer; category = $_.category;",
+        "            status = $_.status; verdictBadge = $_.verdictBadge; evidence = $_.evidence; fossAlt = $_.fossAlt",
+        "        }",
+        "    }",
+        "    $exportObj = [PSCustomObject]@{",
+        "        hostName = $DataObj.hostName; osName = $DataObj.osName;",
+        "        winLicenseVerdict = $DataObj.winLicenseVerdict; winLicenseDetail = $DataObj.winLicenseDetail;",
+        "        scanTime = $DataObj.scanTime; items = $cleanItems",
+        "    }",
+        "    $jsonStr = $exportObj | ConvertTo-Json -Depth 5",
+        "    [System.IO.File]::WriteAllText($jsonPath, $jsonStr, [System.Text.UTF8Encoding]::new($true))",
+        "    $cleanItems | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8",
+        "    if (-not $Silent) {",
+        "        [System.Windows.Forms.MessageBox]::Show(\"Đã xuất thành công 2 tệp báo cáo ra Desktop:`r`n- $jsonPath`r`n- $csvPath\", 'Xuất Báo Cáo Thành Công', 'OK', 'Information') | Out-Null",
+        "    }",
+        "}",
+        "",
+        "function Refresh-AuditUI {",
+        "    $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor",
+        "    $script:AuditData = Get-SystemAudit",
+        "    $script:RawItems = @($script:AuditData.items)",
+        "",
+        "    if ($script:AuditData.winLicenseVerdict -eq 'licensed') {",
+        "        $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245)",
+        "        $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70)",
+        "        $lblWinVerdict.Text = \"✅ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG ($($script:AuditData.osName))\"",
+        "        $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(4, 120, 87)",
+        "        $lblWinDetail.Text = \"Máy: $($script:AuditData.hostName) | $($script:AuditData.winLicenseDetail)\"",
+        "    } else {",
+        "        $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242)",
+        "        $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57)",
+        "        $lblWinVerdict.Text = \"❌ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN — CHƯA ACTIVE / CẦN XỬ LÝ ($($script:AuditData.osName))\"",
+        "        $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(190, 18, 60)",
+        "        $lblWinDetail.Text = \"Máy: $($script:AuditData.hostName) | $($script:AuditData.winLicenseDetail)\"",
+        "    }",
+        "",
+        "    $grid.Rows.Clear()",
+        "    foreach ($it in $script:RawItems) {",
+        "        $rowIdx = $grid.Rows.Add($it.name, $it.version, $it.layer, $it.verdictBadge, $it.evidence, $it.fossAlt)",
+        "        $row = $grid.Rows[$rowIdx]",
+        "        if ($it.status -eq 'violation') {",
+        "            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242)",
+        "            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57)",
+        "        } elseif ($it.status -eq 'warning') {",
+        "            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 251, 235)",
+        "            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(146, 64, 14)",
+        "        } elseif ($it.status -eq 'unclassified') {",
+        "            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(238, 242, 255)",
+        "            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(55, 48, 163)",
+        "        } elseif ($it.status -eq 'compliant') {",
+        "            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245)",
+        "            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70)",
+        "        }",
+        "    }",
+        "    Export-AuditFiles -DataObj $script:AuditData -Silent $true",
+        "    $form.Cursor = [System.Windows.Forms.Cursors]::Default",
+        "}",
+        "",
+        "$btnScan.Add_Click({ Refresh-AuditUI })",
+        "",
+        "$btnRemove.Add_Click({",
+        "    if ($grid.SelectedRows.Count -eq 0) {",
+        "        [System.Windows.Forms.MessageBox]::Show('Vui lòng chọn 1 phần mềm trong danh sách trước khi bấm Gỡ bỏ.', 'Thông báo', 'OK', 'Warning') | Out-Null",
+        "        return",
+        "    }",
+        "    $idx = $grid.SelectedRows[0].Index",
+        "    $target = $script:RawItems[$idx]",
+        "    if ($target.category -eq 'os') {",
+        "        [System.Windows.Forms.MessageBox]::Show('Không thể gỡ bỏ hệ điều hành Windows.', 'Cảnh báo', 'OK', 'Warning') | Out-Null",
+        "        return",
+        "    }",
+        "    $confirm = [System.Windows.Forms.MessageBox]::Show(\"Bạn có chắc chắn muốn gỡ bỏ phần mềm:`r`n$($target.name)?\", 'Xác Nhận Gỡ Bỏ', 'YesNo', 'Question')",
+        "    if ($confirm -ne 'Yes') { return }",
+        "",
+        "    if ([string]::IsNullOrWhiteSpace($target.uninstallStr)) {",
+        "        Start-Process 'appwiz.cpl'",
+        "        return",
+        "    }",
+        "    try {",
+        "        $cmd = $target.uninstallStr.Trim()",
+        "        if ($cmd -match '(?i)msiexec(\\.exe)?\\s+/[IX](\\s*)(\\{[0-9A-Fa-f\\-]+\\})') {",
+        "            $guid = $Matches[3]",
+        "            Start-Process 'msiexec.exe' -ArgumentList \"/x $guid\" -Wait",
+        "        } elseif ($cmd.StartsWith('\"')) {",
+        "            $endQ = $cmd.IndexOf('\"', 1)",
+        "            $exe = $cmd.Substring(1, $endQ - 1)",
+        "            $args = $cmd.Substring($endQ + 1).Trim()",
+        "            if ($args) { Start-Process -FilePath $exe -ArgumentList $args -Wait } else { Start-Process -FilePath $exe -Wait }",
+        "        } else {",
+        "            Start-Process 'cmd.exe' -ArgumentList \"/c $cmd\" -Wait",
+        "        }",
+        "        Refresh-AuditUI",
+        "    } catch {",
+        "        Start-Process 'appwiz.cpl'",
+        "    }",
+        "})",
+        "",
+        "$btnInstallFoss.Add_Click({",
+        "    $sel = $fossCatalog[$cmbFoss.SelectedIndex]",
+        "    $wg = Get-Command 'winget' -ErrorAction SilentlyContinue",
+        "    if ($wg) {",
+        "        Start-Process 'cmd.exe' -ArgumentList \"/c winget install --id $($sel.Id) -e --accept-package-agreements --accept-source-agreements & pause\" -Wait",
+        "        Refresh-AuditUI",
+        "    } else {",
+        "        [System.Windows.Forms.MessageBox]::Show(\"Máy chưa cài sẵn Winget. Hệ thống sẽ mở trang tải chính thức của $($sel.Label).\", 'Mở Trang Tải FOSS', 'OK', 'Information') | Out-Null",
+        "        Start-Process $sel.Url",
+        "    }",
+        "})",
+        "",
+        "$btnExport.Add_Click({",
+        "    if ($script:AuditData) { Export-AuditFiles -DataObj $script:AuditData -Silent $false }",
+        "})",
+        "",
+        "$form.Add_Shown({ Refresh-AuditUI })",
+        "[void]$form.ShowDialog()"
+    ]
     </script>
 
     <script>
@@ -713,162 +931,57 @@
             showToast(`Đã chuẩn hóa ${foss.name}!`);
         }
 
-        function downloadBatFile() {
-            const rawJson = document.getElementById('auditBatTemplate').textContent;
-            const parsed = JSON.parse(rawJson);
-            const content = parsed.lines.join('\r\n');
+        function downloadDirectBat() {
+            const lines = JSON.parse(document.getElementById('directBatData').textContent);
+            const content = '\uFEFF' + lines.join('\r\n');
             const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'AuditBanQuyen_Pro.bat';
+            a.download = 'AuditBanQuyen_Direct.bat';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 30000);
-            showToast('Đang tải AuditBanQuyen_Pro.bat! Nhớ tích Unblock trong Properties trước khi chạy.');
+            showToast('Đang tải AuditBanQuyen_Direct.bat! Nhớ tích Unblock trong Properties trước khi chạy.');
         }
 
-        function openRealScanModal() {
-            document.getElementById('realScanModal').classList.remove('hidden');
+        function copyUnblockCmd() {
+            copyText('Unblock-File -Path "$HOME\\Desktop\\AuditBanQuyen_Direct.bat"', 'Đã sao chép lệnh Unblock-File! Dán vào PowerShell và nhấn Enter.');
         }
 
-        function closeRealScanModal() {
-            document.getElementById('realScanModal').classList.add('hidden');
-        }
-
-        function copyRealScanCmd() {
-            const cmd = document.getElementById('realScanCmdBox').textContent.trim();
-            copyText(cmd, 'Đã sao chép lệnh CMD! Hãy mở Command Prompt, dán vào và nhấn Enter.');
-        }
-
-        function analyzePastedCmdOutput() {
-            const raw = document.getElementById('realScanInput').value.trim();
-            if (!raw) {
-                showToast('Vui lòng dán kết quả từ Command Prompt vào ô trước khi phân tích.');
-                return;
-            }
-            parseWindowsOutput(raw);
-            closeRealScanModal();
-        }
-
-        function parseWindowsOutput(text) {
-            let hostName = 'MAY-TRAM-WINDOWS';
-            const hostMatch1 = text.match(/===HOSTNAME===\s*\r?\n\s*([^\r\n]+)/i);
-            const hostMatch2 = text.match(/May tinh\s*:\s*([^\r\n]+)/i);
-            if (hostMatch1) hostName = hostMatch1[1].trim();
-            else if (hostMatch2) hostName = hostMatch2[1].trim();
-
-            const nameMatch = text.match(/Name:\s*([^\r\n]+)/i);
-            const descMatch = text.match(/Description:\s*([^\r\n]+)/i);
-            const keyMatch = text.match(/Partial Product Key:\s*([^\r\n]+)/i);
-            const statusMatch = text.match(/License Status:\s*([^\r\n]+)/i);
-            const isPermanent = /permanently activated/i.test(text);
-            const isLicensed = statusMatch ? /Licensed/i.test(statusMatch[1]) : false;
-
-            const osName = nameMatch ? nameMatch[1].trim() : 'Windows OS';
-            const channel = descMatch ? descMatch[1].trim() : 'Không rõ kênh';
-            const pKey = keyMatch ? keyMatch[1].trim() : 'N/A';
-
-            const parsedItems = [];
-            parsedItems.push({
-                id: 'os-real',
-                name: osName,
-                ver: 'Windows OS',
-                layer: 'Hệ điều hành (SLMGR)',
-                cat: 'os',
-                status: isLicensed ? 'compliant' : 'violation',
-                badge: isLicensed ? 'CÓ BẢN QUYỀN — ĐÃ ACTIVE' : 'KHÔNG PHẢI BẢN QUYỀN',
-                detail: `Kênh: ${channel} | Key cuối: ${pKey} | ${isPermanent ? 'Kích hoạt vĩnh viễn' : 'Kiểm tra thời hạn kích hoạt'}`,
-                foss: 'Hệ điều hành chính',
-                fossId: '',
-                canRemove: false
-            });
-
-            const seen = new Set();
-            const lines = text.split(/\r?\n/);
-            let idx = 1;
-            for (const line of lines) {
-                const m = line.match(/DisplayName\s+REG_SZ\s+(.+)/i);
-                if (!m) continue;
-                const appName = m[1].trim();
-                if (!appName || seen.has(appName.toLowerCase())) continue;
-                if (/Microsoft Visual C\+\+|\.NET|Windows SDK|Update for|Security Update|KB\d{6,}/i.test(appName)) continue;
-                seen.add(appName.toLowerCase());
-
-                let layer = 'Ngoài danh mục chuẩn', cat = 'unclassified', status = 'unclassified', badge = 'CHƯA PHÂN LOẠI', detail = 'Ứng dụng ngoài danh mục chuẩn — xác minh nghiệp vụ nếu do đơn vị cấp.', foss = 'Xác minh nguồn gốc', fossId = '';
-                if (/AutoCAD|Autodesk/i.test(appName)) {
-                    layer = 'Đồ họa / Kỹ thuật'; cat = 'cad'; status = 'violation'; badge = 'CẦN THUÊ BAO HỢP LỆ (Cao)'; detail = 'Bắt buộc có tài khoản Autodesk thuê bao còn hạn.'; foss = 'LibreCAD / FreeCAD'; fossId = 'librecad';
-                } else if (/Microsoft 365|Microsoft Office/i.test(appName)) {
-                    layer = 'Bộ văn phòng (Office)'; cat = 'office'; status = 'warning'; badge = 'CẦN ĐỐI CHIẾU BẢN QUYỀN'; detail = 'Kiểm tra chứng từ bản quyền Office hợp lệ.'; foss = 'LibreOffice / OnlyOffice'; fossId = 'libreoffice';
-                } else if (/Foxit PDF Editor|Foxit PhantomPDF/i.test(appName)) {
-                    layer = 'Xử lý PDF thương mại'; cat = 'cad'; status = 'violation'; badge = 'PHẦN MỀM TRẢ PHÍ'; detail = 'Bản Foxit Editor trả phí — cần chứng từ license.'; foss = 'PDFsam Basic'; fossId = 'pdfsam';
-                } else if (/Foxit PDF Reader/i.test(appName)) {
-                    layer = 'Đọc PDF miễn phí'; cat = 'cad'; status = 'compliant'; badge = 'HỢP LỆ (Miễn phí)'; detail = 'Bản Foxit Reader miễn phí hợp pháp.'; foss = 'SumatraPDF'; fossId = 'sumatrapdf';
-                } else if (/WinRAR/i.test(appName)) {
-                    layer = 'Tiện ích hệ thống'; cat = 'utility'; status = 'warning'; badge = 'PHẦN MỀM THƯƠNG MẠI'; detail = 'Nên gỡ bỏ và chuyển sang 7-Zip miễn phí.'; foss = '7-Zip'; fossId = '7zip';
-                } else if (/Snagit/i.test(appName)) {
-                    layer = 'Tiện ích chụp màn hình'; cat = 'utility'; status = 'warning'; badge = 'PHẦN MỀM THƯƠNG MẠI'; detail = 'Phần mềm trả phí — có thể thay bằng ShareX.'; foss = 'ShareX'; fossId = 'sharex';
-                } else if (/Docker Desktop/i.test(appName)) {
-                    layer = 'Công cụ lập trình'; cat = 'utility'; status = 'warning'; badge = 'TRẢ PHÍ TỔ CHỨC LỚN'; detail = 'Tổ chức lớn phải mua Docker Business.'; foss = 'Podman Desktop'; fossId = 'podman';
-                } else if (/UltraViewer|Chrome Remote Desktop|TeamViewer|AnyDesk/i.test(appName)) {
-                    layer = 'An toàn thông tin'; cat = 'security'; status = 'warning'; badge = 'RỦI RO ATTT'; detail = 'Phần mềm điều khiển từ xa trên máy cơ quan.'; foss = 'RustDesk nội bộ'; fossId = 'rustdesk';
-                } else if (/CapCut/i.test(appName)) {
-                    layer = 'Ứng dụng cá nhân'; cat = 'security'; status = 'warning'; badge = 'ỨNG DỤNG CÁ NHÂN'; detail = 'Ứng dụng cá nhân nên gỡ bỏ trên máy cơ quan.'; foss = 'Kdenlive'; fossId = 'kdenlive';
-                } else if (/7-Zip|LibreOffice|ONLYOFFICE|LibreCAD|FreeCAD|SumatraPDF|PDFsam|ShareX|Podman|RustDesk|Kdenlive|GIMP|Inkscape/i.test(appName)) {
-                    layer = 'Mã nguồn mở (FOSS)'; cat = 'utility'; status = 'compliant'; badge = 'HỢP LỆ (Mã nguồn mở)'; detail = 'Phần mềm mã nguồn mở miễn phí 100%.'; foss = 'Đã chuẩn hóa'; fossId = '';
-                }
-
-                parsedItems.push({ id: 'real-' + (idx++), name: appName, ver: 'Installed', layer, cat, status, badge, detail, foss, fossId, canRemove: true });
-            }
-
-            state.hostName = hostName;
-            state.osName = osName;
-            state.winLicensed = isLicensed;
-            state.winChannel = `${channel} (Key cuối: ${pKey})`;
-            state.winExpiry = isPermanent ? 'Kích hoạt vĩnh viễn (Permanent)' : (isLicensed ? 'Đã kích hoạt' : 'Chưa kích hoạt');
-            state.winBios = 'Kiểm tra trực tiếp từ máy trạm';
-            state.items = parsedItems;
-            refreshAll();
-            showToast(`Đã phân tích dữ liệu thật của máy ${hostName} (${parsedItems.length} hạng mục)!`);
-        }
-
-        function handleReportImport(e) {
+        function handleJsonImport(e) {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(ev) {
-                const content = String(ev.target.result || '');
                 try {
-                    if (file.name.toLowerCase().endsWith('.json') || content.trim().startsWith('{')) {
-                        const data = JSON.parse(content);
-                        if (!Array.isArray(data.items)) throw new Error('Tệp JSON không đúng định dạng.');
-                        state.hostName = data.hostName || 'MAY-TRAM-WINDOWS';
-                        state.osName = data.osName || 'Windows OS';
-                        state.winLicensed = data.winLicenseVerdict !== 'unlicensed';
-                        state.winChannel = data.winLicenseDetail || 'Đã nạp từ tệp JSON';
-                        state.winExpiry = state.winLicensed ? 'Đã kích hoạt' : 'Chưa kích hoạt';
-                        state.winBios = 'Nạp từ tệp báo cáo JSON';
-                        state.items = data.items.map((it, i) => ({
-                            id: 'imp-' + i,
-                            name: it.name || 'Không rõ tên',
-                            ver: it.version || 'N/A',
-                            layer: it.layer || 'Phần mềm cài đặt',
-                            cat: it.category || 'unclassified',
-                            status: it.status || 'unclassified',
-                            badge: it.verdictBadge || 'Cần kiểm tra',
-                            detail: it.evidence || '',
-                            foss: it.fossAlt || 'Xem danh mục FOSS',
-                            fossId: '',
-                            canRemove: it.category !== 'os'
-                        }));
-                        refreshAll();
-                        showToast(`Đã nạp kết quả JSON của máy ${state.hostName}!`);
-                    } else {
-                        parseWindowsOutput(content);
-                    }
+                    const content = String(ev.target.result || '').replace(/^\uFEFF/, '');
+                    const data = JSON.parse(content);
+                    if (!Array.isArray(data.items)) throw new Error('Tệp JSON không đúng cấu trúc.');
+                    state.hostName = data.hostName || 'MAY-TRAM-WINDOWS';
+                    state.osName = data.osName || 'Windows OS';
+                    state.winLicensed = data.winLicenseVerdict !== 'unlicensed';
+                    state.winChannel = data.winLicenseDetail || 'Đã nạp từ máy trạm';
+                    state.winExpiry = state.winLicensed ? 'Kích hoạt chính thống' : 'Chưa kích hoạt';
+                    state.winBios = 'Kiểm tra trực tiếp từ máy trạm';
+                    state.items = data.items.map((it, i) => ({
+                        id: 'imp-' + i,
+                        name: it.name || 'Không rõ tên',
+                        ver: it.version || 'N/A',
+                        layer: it.layer || 'Phần mềm cài đặt',
+                        cat: it.category || 'unclassified',
+                        status: it.status || 'unclassified',
+                        badge: it.verdictBadge || 'Cần kiểm tra',
+                        detail: it.evidence || '',
+                        foss: it.fossAlt || 'Xem danh mục FOSS',
+                        fossId: '',
+                        canRemove: it.category !== 'os'
+                    }));
+                    refreshAll();
+                    showToast(`Đã nạp kết quả kiểm tra của máy ${state.hostName} (${state.items.length} hạng mục)!`);
                 } catch (err) {
-                    showToast('Lỗi đọc tệp báo cáo: ' + err.message);
+                    showToast('Lỗi đọc tệp JSON: ' + err.message);
                 }
             };
             reader.readAsText(file, 'UTF-8');
