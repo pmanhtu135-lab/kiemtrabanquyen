@@ -61,7 +61,7 @@
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Rà Soát Bản Quyền Trực Tiếp &amp; Chuyển Đổi Mã Nguồn Mở</h2>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Tải tệp <strong>AuditBanQuyen_Direct.bat</strong> để mở giao diện kiểm tra trực tiếp trên Windows 10/11: xác định rõ bản quyền Windows, phát hiện phần mềm thương mại/vi phạm, gỡ bỏ trực tiếp, cài đặt phần mềm mã nguồn mở thay thế và xuất tệp <code>ket_qua_quet_may.json</code>.
+                        Tải tệp <strong>AuditBanQuyen_Direct.bat</strong> để mở giao diện kiểm tra trực tiếp trên Windows 10/11: xác định rõ Windows &amp; Office đang kích hoạt qua <strong>AD nội bộ (tên miền)</strong> hay <strong>địa chỉ máy chủ KMS nào</strong>, gỡ bỏ phần mềm vi phạm, cài FOSS thay thế và xuất <code>ket_qua_quet_may.json</code>.
                     </p>
                 </div>
 
@@ -254,190 +254,1104 @@
     <!-- Thông báo nổi -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold"></div>
 
-    <!-- Dữ liệu kịch bản AuditBanQuyen_Direct.bat -->
-    <script id="directBatData" type="application/json">
-    [
-        "@echo off",
-        "chcp 65001 >nul",
-        "title IT License Auditor & FOSS Migrator - AuditBanQuyen_Direct",
-        "set \"BAT_SELF=%~f0\"",
-        "set \"PS_TMP=%TEMP%\\AuditBanQuyen_Direct_UI.ps1\"",
-        "",
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$lines = [System.IO.File]::ReadAllLines($env:BAT_SELF, [System.Text.Encoding]::UTF8); $idx = [Array]::IndexOf($lines, '###PS_START###'); if ($idx -ge 0) { [System.IO.File]::WriteAllLines($env:PS_TMP, $lines[($idx+1)..($lines.Length-1)], [System.Text.UTF8Encoding]::new($true)) }\"",
-        "if not exist \"%PS_TMP%\" (",
-        "    echo.",
-        "    echo [LOI] Khong the khoi tao giao dien kiem tra. Vui long kiem tra quyen Unblock hoac chay Run as administrator.",
-        "    pause",
-        "    goto :EOF",
-        ")",
-        "",
-        "powershell -NoProfile -ExecutionPolicy Bypass -STA -File \"%PS_TMP%\"",
-        "if exist \"%PS_TMP%\" del /f /q \"%PS_TMP%\" >nul 2>&1",
-        "goto :EOF",
-        "###PS_START###",
-        "Add-Type -AssemblyName System.Windows.Forms",
-        "Add-Type -AssemblyName System.Drawing",
-        "[System.Windows.Forms.Application]::EnableVisualStyles()",
-        "",
-        "$script:AuditData = $null",
-        "$script:RawItems = @()",
-        "$script:FilteredItems = @()",
-        "",
-        "function Test-IsAdmin {",
-        "    try {",
-        "        $id = [Security.Principal.WindowsIdentity]::GetCurrent()",
-        "        $p = New-Object Security.Principal.WindowsPrincipal($id)",
-        "        return $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
-        "    } catch {",
-        "        return $false",
-        "    }",
-        "}",
-        "",
-        "function Get-SystemAudit {",
-        "    $hostName = $env:COMPUTERNAME",
-        "    $userName = $env:USERNAME",
-        "    $isAdmin = Test-IsAdmin",
-        "    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue",
-        "    $osName = if ($osInfo) { $osInfo.Caption.Trim() } else { 'Windows OS' }",
-        "    $osVer = if ($osInfo) { \"$($osInfo.Version) (Build $($osInfo.BuildNumber))\" } else { 'Windows' }",
-        "",
-        "    $winAppId = '55c92734-d682-4d71-983e-d6ec3f16059f'",
-        "    $slpAll = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.ApplicationID -eq $winAppId -and $_.PartialProductKey }",
-        "    $licensedProduct = $slpAll | Where-Object { $_.LicenseStatus -eq 1 } | Select-Object -First 1",
-        "    $anyProduct = if ($licensedProduct) { $licensedProduct } else { $slpAll | Select-Object -First 1 }",
-        "",
-        "    $crackFound = $false",
-        "    $crackReasons = New-Object System.Collections.ArrayList",
-        "",
-        "    $ifeoPath = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\SppExtComObj.exe'",
-        "    if (Test-Path $ifeoPath) {",
-        "        $dbg = (Get-ItemProperty -Path $ifeoPath -Name 'Debugger' -ErrorAction SilentlyContinue).Debugger",
-        "        if ($dbg) { $crackFound = $true; [void]$crackReasons.Add(\"IFEO Debugger Hijack ($dbg)\") }",
-        "    }",
-        "    foreach ($hf in @(\"$env:SystemRoot\\System32\\SppExtComObjHook.dll\", \"$env:SystemRoot\\System32\\SppExtComObjPatcher.exe\", \"$env:SystemRoot\\SECOH-QAD.exe\", \"$env:SystemRoot\\SECOH-QAD.dll\")) {",
-        "        if (Test-Path $hf) { $crackFound = $true; [void]$crackReasons.Add(\"Tap tin hook: $(Split-Path $hf -Leaf)\") }",
-        "    }",
-        "    if ($anyProduct -and $anyProduct.KeyManagementServiceName) {",
-        "        $kmsHost = $anyProduct.KeyManagementServiceName.ToLower()",
-        "        if ($kmsHost -match '127\\.0\\.0\\.|localhost|kms8|kms9|s8\\.uk\\.to|kms\\.digiboy|kms\\.lotro') {",
-        "            $crackFound = $true",
-        "            [void]$crackReasons.Add(\"May chu KMS gia lap ($kmsHost)\")",
-        "        }",
-        "    }",
-        "    try {",
-        "        $badTasks = Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'AutoKMS|KMSpico|HWID|Re-Arm|SppExtComObj' }",
-        "        if ($badTasks) {",
-        "            $crackFound = $true",
-        "            [void]$crackReasons.Add(\"Tac vu ngam: $(($badTasks | Select-Object -ExpandProperty TaskName) -join ', ')\")",
-        "        }",
-        "    } catch {}",
-        "",
-        "    $isLicensed = ($null -ne $licensedProduct) -and (-not $crackFound)",
-        "    $channel = if ($anyProduct) { $anyProduct.Description } else { 'Không xác định' }",
-        "    $pKey = if ($anyProduct) { $anyProduct.PartialProductKey } else { 'N/A' }",
-        "    $expiryText = if ($anyProduct -and $anyProduct.GracePeriodRemaining -eq 0 -and $isLicensed) { 'Kích hoạt vĩnh viễn (Permanent)' } elseif ($anyProduct -and $anyProduct.GracePeriodRemaining -gt 0) { \"Còn lại $([math]::Round($anyProduct.GracePeriodRemaining / 1440, 1)) ngày\" } else { 'Chưa kích hoạt' }",
-        "    $slService = Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue",
-        "    $biosDesc = if ($slService -and $slService.OA3xOriginalProductKeyDescription) { $slService.OA3xOriginalProductKeyDescription } else { 'Không tích hợp key OEM trong BIOS' }",
-        "",
-        "    $winDetail = if ($crackFound) {",
-        "        \"PHÁT HIỆN DẤU HIỆU BẺ KHÓA: $($crackReasons -join '; ')\"",
-        "    } elseif ($isLicensed) {",
-        "        \"Kênh: $channel | Key cuối: $pKey | Thời hạn: $expiryText | BIOS OEM: $biosDesc | Sạch crack (0/5)\"",
-        "    } else {",
-        "        \"Chưa kích hoạt bản quyền hợp lệ (LicenseStatus != 1) | BIOS OEM: $biosDesc\"",
-        "    }",
-        "",
-        "    $items = New-Object System.Collections.ArrayList",
-        "    [void]$items.Add([PSCustomObject]@{",
-        "        name = $osName; version = $osVer; layer = 'Hệ điều hành (WMI / SLMGR)'; category = 'os';",
-        "        status = if ($isLicensed) { 'compliant' } else { 'violation' };",
-        "        verdictBadge = if ($isLicensed) { 'CÓ BẢN QUYỀN — ĐÃ ACTIVE' } else { 'KHÔNG PHẢI BẢN QUYỀN' };",
-        "        evidence = $winDetail; fossAlt = 'Hệ điều hành chính'; uninstallStr = ''",
-        "    })",
-        "",
-        "    $offAppId = '0ff1ce15-a989-479d-af46-f275c6370663'",
-        "    $offSlp = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.ApplicationID -eq $offAppId -and $_.PartialProductKey }",
-        "    $offLic = $offSlp | Where-Object { $_.LicenseStatus -eq 1 } | Select-Object -First 1",
-        "    $offInfoText = if ($offLic) { \"Kênh Office: $($offLic.Description) | Key cuối: $($offLic.PartialProductKey)\" } else { 'Chưa ghi nhận kênh kích hoạt Office hợp lệ trong WMI' }",
-        "",
-        "    $regPaths = @('HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*', 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*')",
-        "    $seen = @{}",
-        "    $rawApps = Get-ItemProperty -Path $regPaths -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and (-not $_.SystemComponent) -and (-not $_.ParentKeyName) }",
-        "    foreach ($app in $rawApps) {",
-        "        $n = $app.DisplayName.Trim()",
-        "        if ($seen.ContainsKey($n.ToLower())) { continue }",
-        "        if ($n -match 'Microsoft Visual C\\+\\+|\\.NET|Windows SDK|Update for|Security Update|KB\\d{6,}|Windows App Runtime|WebView2') { continue }",
-        "        $seen[$n.ToLower()] = $true",
-        "        $ver = if ($app.DisplayVersion) { $app.DisplayVersion } else { 'N/A' }",
-        "        $uStr = if ($app.QuietUninstallString) { $app.QuietUninstallString } elseif ($app.UninstallString) { $app.UninstallString } else { '' }",
-        "        $layer = 'Ngoài danh mục chuẩn'; $cat = 'unclassified'; $st = 'unclassified'; $badge = 'CHƯA PHÂN LOẠI'; $ev = 'Ứng dụng ngoài danh mục chuẩn — xác minh nghiệp vụ nếu do đơn vị cấp.'; $foss = 'Xác minh nguồn gốc'",
-        "",
-        "        if ($n -match 'AutoCAD|Autodesk|Revit|SolidWorks|3ds Max|Maya') { $layer = 'Đồ họa / Kỹ thuật'; $cat = 'cad'; $st = 'violation'; $badge = 'CẦN THUÊ BAO HỢP LỆ (Cao)'; $ev = 'Phần mềm thương mại trọng điểm bắt buộc có thuê bao chính hãng còn hạn.'; $foss = 'LibreCAD / FreeCAD' }",
-        "        elseif ($n -match 'Microsoft 365|Microsoft Office') { $layer = 'Bộ văn phòng (Office)'; $cat = 'office'; if ($offLic -and ($n -match '365') -and ($offLic.Description -match 'VOLUME_MAK|KMS')) { $st = 'violation'; $badge = 'SAI KÊNH BẢN QUYỀN (Cao)'; $ev = \"Bộ cài Microsoft 365 nhưng kích hoạt qua kênh Volume ($offInfoText).\" } elseif ($offLic) { $st = 'warning'; $badge = 'CẦN ĐỐI CHIẾU CHỨNG TỪ'; $ev = \"$offInfoText — Cần lưu kèm hóa đơn/chứng từ bản quyền.\" } else { $st = 'violation'; $badge = 'CHƯA KÍCH HOẠT HỢP LỆ'; $ev = $offInfoText }; $foss = 'LibreOffice / OnlyOffice' }",
-        "        elseif ($n -match 'WPS Office') { $layer = 'Bộ văn phòng'; $cat = 'office'; $st = 'warning'; $badge = 'CẦN ĐỐI CHIẾU BẢN QUYỀN'; $ev = 'Bản miễn phí có quảng cáo; bản doanh nghiệp yêu cầu mua license.'; $foss = 'LibreOffice / OnlyOffice' }",
-        "        elseif ($n -match 'Foxit PDF Editor|Foxit PhantomPDF|Adobe Acrobat') { $layer = 'Xử lý PDF thương mại'; $cat = 'cad'; $st = 'violation'; $badge = 'PHẦN MỀM TRẢ PHÍ'; $ev = 'Phần mềm biên tập PDF trả phí — bắt buộc có chứng từ license.'; $foss = 'PDFsam Basic' }",
-        "        elseif ($n -match 'Foxit PDF Reader|Adobe Acrobat Reader') { $layer = 'Đọc PDF miễn phí'; $cat = 'cad'; $st = 'compliant'; $badge = 'HỢP LỆ (Miễn phí)'; $ev = 'Trình đọc PDF miễn phí hợp pháp.'; $foss = 'SumatraPDF' }",
-        "        elseif ($n -match 'WinRAR|WinZip') { $layer = 'Tiện ích hệ thống'; $cat = 'utility'; $st = 'warning'; $badge = 'PHẦN MỀM THƯƠNG MẠI'; $ev = 'Phần mềm dùng thử có phí sau 40 ngày — nên chuyển sang 7-Zip miễn phí.'; $foss = '7-Zip' }",
-        "        elseif ($n -match 'Internet Download Manager') { $layer = 'Tiện ích tải tệp'; $cat = 'utility'; $st = 'violation'; $badge = 'PHẦN MỀM TRẢ PHÍ'; $ev = 'IDM yêu cầu bản quyền trả phí — dễ bị cài bản bẻ khóa gây mất ATTT.'; $foss = 'Free Download Manager' }",
-        "        elseif ($n -match 'Snagit|Camtasia') { $layer = 'Tiện ích đồ họa / quay màn hình'; $cat = 'utility'; $st = 'warning'; $badge = 'PHẦN MỀM THƯƠNG MẠI'; $ev = 'Phần mềm thương mại của TechSmith — có thể thay bằng ShareX / OBS.'; $foss = 'ShareX' }",
-        "        elseif ($n -match 'Docker Desktop') { $layer = 'Công cụ lập trình'; $cat = 'utility'; $st = 'warning'; $badge = 'TRẢ PHÍ TỔ CHỨC LỚN'; $ev = 'Doanh nghiệp/tổ chức lớn bắt buộc mua gói Docker Business.'; $foss = 'Podman Desktop' }",
-        "        elseif ($n -match 'UltraViewer|Chrome Remote Desktop|TeamViewer|AnyDesk') { $layer = 'An toàn thông tin'; $cat = 'security'; $st = 'warning'; $badge = 'RỦI RO ATTT'; $ev = 'Phần mềm điều khiển từ xa trên máy cơ quan — cần rà soát theo quy định ATTT.'; $foss = 'RustDesk nội bộ' }",
-        "        elseif ($n -match 'CapCut|Steam|Zalo|Telegram|Discord') { $layer = 'Ứng dụng cá nhân'; $cat = 'security'; $st = 'warning'; $badge = 'ỨNG DỤNG CÁ NHÂN'; $ev = 'Ứng dụng cá nhân trên máy trạm cơ quan — nên gỡ bỏ nếu không phục vụ công việc.'; $foss = 'Kdenlive / Gỡ bỏ' }",
-        "        elseif ($n -match '7-Zip|LibreOffice|ONLYOFFICE|LibreCAD|FreeCAD|SumatraPDF|PDFsam|ShareX|Podman|RustDesk|Kdenlive|GIMP|Inkscape|VLC|Notepad\\+\\+|OBS Studio|Mozilla Firefox|Google Chrome|Microsoft Edge') { $layer = 'Mã nguồn mở / Miễn phí'; $cat = 'utility'; $st = 'compliant'; $badge = 'HỢP LỆ (FOSS / Miễn phí)'; $ev = 'Phần mềm mã nguồn mở hoặc miễn phí hợp pháp 100%.'; $foss = 'Đã chuẩn hóa' }",
-        "",
-        "        [void]$items.Add([PSCustomObject]@{ name = $n; version = $ver; layer = $layer; category = $cat; status = $st; verdictBadge = $badge; evidence = $ev; fossAlt = $foss; uninstallStr = $uStr })",
-        "    }",
-        "    return [PSCustomObject]@{ hostName = $hostName; userName = $userName; isAdmin = $isAdmin; osName = $osName; winLicenseVerdict = if ($isLicensed) { 'licensed' } else { 'unlicensed' }; winLicenseDetail = $winDetail; scanTime = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); items = $items }",
-        "}",
-        "",
-        "$form = New-Object System.Windows.Forms.Form",
-        "$form.Text = 'IT License Auditor & FOSS Migrator v2.5 — Kiểm Tra Bản Quyền Trực Tiếp (pmanhtu135@gmail.com)'",
-        "$form.Size = New-Object System.Drawing.Size(1160, 730)",
-        "$form.MinimumSize = New-Object System.Drawing.Size(980, 620)",
-        "$form.StartPosition = 'CenterScreen'",
-        "$form.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)",
-        "$form.BackColor = [System.Drawing.Color]::FromArgb(248, 250, 252)",
-        "",
-        "$bannerPanel = New-Object System.Windows.Forms.Panel; $bannerPanel.Location = New-Object System.Drawing.Point(16, 12); $bannerPanel.Size = New-Object System.Drawing.Size(1112, 74); $bannerPanel.Anchor = 'Top,Left,Right'; $bannerPanel.BorderStyle = 'FixedSingle'; $form.Controls.Add($bannerPanel)",
-        "$lblWinVerdict = New-Object System.Windows.Forms.Label; $lblWinVerdict.Location = New-Object System.Drawing.Point(14, 9); $lblWinVerdict.Size = New-Object System.Drawing.Size(1080, 26); $lblWinVerdict.Anchor = 'Top,Left,Right'; $lblWinVerdict.Font = New-Object System.Drawing.Font('Segoe UI', 11.5, [System.Drawing.FontStyle]::Bold); $bannerPanel.Controls.Add($lblWinVerdict)",
-        "$lblWinDetail = New-Object System.Windows.Forms.Label; $lblWinDetail.Location = New-Object System.Drawing.Point(14, 39); $lblWinDetail.Size = New-Object System.Drawing.Size(1080, 25); $lblWinDetail.Anchor = 'Top,Left,Right'; $lblWinDetail.Font = New-Object System.Drawing.Font('Segoe UI', 9.2); $bannerPanel.Controls.Add($lblWinDetail)",
-        "",
-        "$lblFilter = New-Object System.Windows.Forms.Label; $lblFilter.Text = 'Lọc trạng thái:'; $lblFilter.Location = New-Object System.Drawing.Point(16, 100); $lblFilter.Size = New-Object System.Drawing.Size(92, 24); $lblFilter.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($lblFilter)",
-        "$cmbStatus = New-Object System.Windows.Forms.ComboBox; $cmbStatus.Location = New-Object System.Drawing.Point(110, 96); $cmbStatus.Size = New-Object System.Drawing.Size(210, 28); $cmbStatus.DropDownStyle = 'DropDownList'",
-        "[void]$cmbStatus.Items.Add('Tất cả hạng mục'); [void]$cmbStatus.Items.Add('Vi phạm / Không bản quyền'); [void]$cmbStatus.Items.Add('Cảnh báo / ATTT / Cá nhân'); [void]$cmbStatus.Items.Add('Chưa phân loại'); [void]$cmbStatus.Items.Add('Hợp lệ / FOSS'); $cmbStatus.SelectedIndex = 0; $form.Controls.Add($cmbStatus)",
-        "$lblSearch = New-Object System.Windows.Forms.Label; $lblSearch.Text = 'Tìm phần mềm:'; $lblSearch.Location = New-Object System.Drawing.Point(338, 100); $lblSearch.Size = New-Object System.Drawing.Size(95, 24); $lblSearch.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($lblSearch)",
-        "$txtSearch = New-Object System.Windows.Forms.TextBox; $txtSearch.Location = New-Object System.Drawing.Point(436, 97); $txtSearch.Size = New-Object System.Drawing.Size(260, 26); $form.Controls.Add($txtSearch)",
-        "$lblStats = New-Object System.Windows.Forms.Label; $lblStats.Location = New-Object System.Drawing.Point(715, 100); $lblStats.Size = New-Object System.Drawing.Size(412, 24); $lblStats.Anchor = 'Top,Right'; $lblStats.TextAlign = 'MiddleRight'; $lblStats.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($lblStats)",
-        "",
-        "$grid = New-Object System.Windows.Forms.DataGridView; $grid.Location = New-Object System.Drawing.Point(16, 132); $grid.Size = New-Object System.Drawing.Size(1112, 475); $grid.Anchor = 'Top,Bottom,Left,Right'; $grid.ReadOnly = $true; $grid.AllowUserToAddRows = $false; $grid.SelectionMode = 'FullRowSelect'; $grid.MultiSelect = $false; $grid.RowHeadersVisible = $false; $grid.AutoSizeColumnsMode = 'Fill'; $grid.BackgroundColor = [System.Drawing.Color]::White; $grid.BorderStyle = 'FixedSingle'; $grid.RowTemplate.Height = 28",
-        "[void]$grid.Columns.Add('colName', 'Tên Phần Mềm'); [void]$grid.Columns.Add('colVer', 'Phiên Bản'); [void]$grid.Columns.Add('colLayer', 'Lớp Kiểm Tra'); [void]$grid.Columns.Add('colBadge', 'Kết Luận Bản Quyền'); [void]$grid.Columns.Add('colEv', 'Chi Tiết Kỹ Thuật / Bằng Chứng'); [void]$grid.Columns.Add('colFoss', 'Đề Xuất Thay Thế')",
-        "$grid.Columns[0].FillWeight = 22; $grid.Columns[1].FillWeight = 10; $grid.Columns[2].FillWeight = 15; $grid.Columns[3].FillWeight = 18; $grid.Columns[4].FillWeight = 23; $grid.Columns[5].FillWeight = 12; $form.Controls.Add($grid)",
-        "",
-        "$btnScan = New-Object System.Windows.Forms.Button; $btnScan.Text = '1. Quét Lại Hệ Thống'; $btnScan.Location = New-Object System.Drawing.Point(16, 622); $btnScan.Size = New-Object System.Drawing.Size(172, 42); $btnScan.Anchor = 'Bottom,Left'; $btnScan.BackColor = [System.Drawing.Color]::FromArgb(37, 99, 235); $btnScan.ForeColor = [System.Drawing.Color]::White; $btnScan.FlatStyle = 'Flat'; $btnScan.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($btnScan)",
-        "$btnRemove = New-Object System.Windows.Forms.Button; $btnRemove.Text = '2. Gỡ Bỏ Phần Mềm Chọn'; $btnRemove.Location = New-Object System.Drawing.Point(198, 622); $btnRemove.Size = New-Object System.Drawing.Size(198, 42); $btnRemove.Anchor = 'Bottom,Left'; $btnRemove.BackColor = [System.Drawing.Color]::FromArgb(225, 29, 72); $btnRemove.ForeColor = [System.Drawing.Color]::White; $btnRemove.FlatStyle = 'Flat'; $btnRemove.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($btnRemove)",
-        "$cmbFoss = New-Object System.Windows.Forms.ComboBox; $cmbFoss.Location = New-Object System.Drawing.Point(408, 628); $cmbFoss.Size = New-Object System.Drawing.Size(245, 32); $cmbFoss.Anchor = 'Bottom,Left'; $cmbFoss.DropDownStyle = 'DropDownList'",
-        "$fossCatalog = @(@{ Label = '7-Zip (Thay WinRAR)'; Id = '7zip.7zip'; Url = 'https://www.7-zip.org/download.html' }, @{ Label = 'LibreOffice (Thay Office)'; Id = 'TheDocumentFoundation.LibreOffice'; Url = 'https://www.libreoffice.org/download/download-libreoffice/' }, @{ Label = 'OnlyOffice (Thay Office)'; Id = 'ONLYOFFICE.DesktopEditors'; Url = 'https://www.onlyoffice.com/download-desktop.aspx' }, @{ Label = 'LibreCAD (Thay AutoCAD 2D)'; Id = 'LibreCAD.LibreCAD'; Url = 'https://librecad.org/' }, @{ Label = 'FreeCAD (Thay AutoCAD 3D)'; Id = 'FreeCAD.FreeCAD'; Url = 'https://www.freecad.org/downloads.php' }, @{ Label = 'SumatraPDF (Thay Foxit Reader)'; Id = 'SumatraPDF.SumatraPDF'; Url = 'https://www.sumatrapdfreader.org/download-free-pdf-viewer' }, @{ Label = 'PDFsam Basic (Thay Foxit Editor)'; Id = 'PDFsam.PDFsam'; Url = 'https://pdfsam.org/download-pdfsam-basic/' }, @{ Label = 'ShareX (Thay Snagit)'; Id = 'ShareX.ShareX'; Url = 'https://getsharex.com/' }, @{ Label = 'Podman Desktop (Thay Docker)'; Id = 'RedHat.Podman-Desktop'; Url = 'https://podman-desktop.io/' }, @{ Label = 'RustDesk (Thay UltraViewer)'; Id = 'RustDesk.RustDesk'; Url = 'https://rustdesk.com/' }, @{ Label = 'Kdenlive (Thay CapCut)'; Id = 'KDE.Kdenlive'; Url = 'https://kdenlive.org/en/download/' })",
-        "foreach ($fc in $fossCatalog) { [void]$cmbFoss.Items.Add($fc.Label) }; $cmbFoss.SelectedIndex = 0; $form.Controls.Add($cmbFoss)",
-        "$btnInstallFoss = New-Object System.Windows.Forms.Button; $btnInstallFoss.Text = '3. Cài Đặt FOSS'; $btnInstallFoss.Location = New-Object System.Drawing.Point(662, 622); $btnInstallFoss.Size = New-Object System.Drawing.Size(165, 42); $btnInstallFoss.Anchor = 'Bottom,Left'; $btnInstallFoss.BackColor = [System.Drawing.Color]::FromArgb(5, 150, 105); $btnInstallFoss.ForeColor = [System.Drawing.Color]::White; $btnInstallFoss.FlatStyle = 'Flat'; $btnInstallFoss.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($btnInstallFoss)",
-        "$btnExport = New-Object System.Windows.Forms.Button; $btnExport.Text = '4. Xuất JSON & CSV'; $btnExport.Location = New-Object System.Drawing.Point(838, 622); $btnExport.Size = New-Object System.Drawing.Size(195, 42); $btnExport.Anchor = 'Bottom,Right'; $btnExport.BackColor = [System.Drawing.Color]::FromArgb(15, 23, 42); $btnExport.ForeColor = [System.Drawing.Color]::White; $btnExport.FlatStyle = 'Flat'; $btnExport.Font = New-Object System.Drawing.Font('Segoe UI', 9.5, [System.Drawing.FontStyle]::Bold); $form.Controls.Add($btnExport)",
-        "$btnClose = New-Object System.Windows.Forms.Button; $btnClose.Text = 'Thoát'; $btnClose.Location = New-Object System.Drawing.Point(1044, 622); $btnClose.Size = New-Object System.Drawing.Size(84, 42); $btnClose.Anchor = 'Bottom,Right'; $btnClose.FlatStyle = 'Flat'; $btnClose.Add_Click({ $form.Close() }); $form.Controls.Add($btnClose)",
-        "",
-        "function Export-AuditFiles { param($DataObj, [bool]$Silent = $false); $desk = [Environment]::GetFolderPath('Desktop'); if (-not (Test-Path $desk)) { $desk = \"$env:USERPROFILE\\Desktop\" }; $jsonPath = Join-Path $desk 'ket_qua_quet_may.json'; $csvPath = Join-Path $desk 'BaoCao_BanQuyen_MayTram.csv'; $cleanItems = $DataObj.items | ForEach-Object { [PSCustomObject]@{ name = $_.name; version = $_.version; layer = $_.layer; category = $_.category; status = $_.status; verdictBadge = $_.verdictBadge; evidence = $_.evidence; fossAlt = $_.fossAlt } }; $exportObj = [PSCustomObject]@{ hostName = $DataObj.hostName; osName = $DataObj.osName; winLicenseVerdict = $DataObj.winLicenseVerdict; winLicenseDetail = $DataObj.winLicenseDetail; scanTime = $DataObj.scanTime; items = $cleanItems }; [System.IO.File]::WriteAllText($jsonPath, ($exportObj | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($true)); $cleanItems | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8; if (-not $Silent) { [System.Windows.Forms.MessageBox]::Show(\"Đã xuất thành công 2 tệp báo cáo ra Desktop:`r`n- $jsonPath`r`n- $csvPath\", 'Xuất Báo Cáo Thành Công', 'OK', 'Information') | Out-Null } }",
-        "",
-        "function Render-GridRows { $stIdx = $cmbStatus.SelectedIndex; $kw = $txtSearch.Text.Trim().ToLower(); $list = @($script:RawItems | Where-Object { $okSt = switch ($stIdx) { 1 { $_.status -eq 'violation' } 2 { $_.status -eq 'warning' } 3 { $_.status -eq 'unclassified' } 4 { $_.status -eq 'compliant' } default { $true } }; $okKw = (-not $kw) -or ($_.name.ToLower().Contains($kw)) -or ($_.evidence.ToLower().Contains($kw)) -or ($_.layer.ToLower().Contains($kw)); $okSt -and $okKw }); $script:FilteredItems = $list; $grid.Rows.Clear(); foreach ($it in $list) { $rowIdx = $grid.Rows.Add($it.name, $it.version, $it.layer, $it.verdictBadge, $it.evidence, $it.fossAlt); $row = $grid.Rows[$rowIdx]; if ($it.status -eq 'violation') { $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242); $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57) } elseif ($it.status -eq 'warning') { $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 251, 235); $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(146, 64, 14) } elseif ($it.status -eq 'unclassified') { $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(238, 242, 255); $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(55, 48, 163) } elseif ($it.status -eq 'compliant') { $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245); $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70) } } }",
-        "",
-        "function Refresh-AuditUI { $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor; $script:AuditData = Get-SystemAudit; $script:RawItems = @($script:AuditData.items); $roleTag = if ($script:AuditData.isAdmin) { 'Quyền Administrator' } else { 'Quyền User thường (Nên chạy Run as administrator để gỡ phần mềm)' }; if ($script:AuditData.winLicenseVerdict -eq 'licensed') { $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245); $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70); $lblWinVerdict.Text = \"✅ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG ($($script:AuditData.osName))\"; $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(4, 120, 87); $lblWinDetail.Text = \"Máy: $($script:AuditData.hostName) [$roleTag] | $($script:AuditData.winLicenseDetail)\" } else { $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242); $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57); $lblWinVerdict.Text = \"❌ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN — CHƯA ACTIVE / CẦN XỬ LÝ ($($script:AuditData.osName))\"; $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(190, 18, 60); $lblWinDetail.Text = \"Máy: $($script:AuditData.hostName) [$roleTag] | $($script:AuditData.winLicenseDetail)\" }; $tot = $script:RawItems.Count; $viol = @($script:RawItems | Where-Object { $_.status -eq 'violation' }).Count; $warn = @($script:RawItems | Where-Object { $_.status -eq 'warning' -or $_.status -eq 'unclassified' }).Count; $ok = @($script:RawItems | Where-Object { $_.status -eq 'compliant' }).Count; $lblStats.Text = \"Tổng: $tot | Vi phạm: $viol | Cảnh báo/Chưa PL: $warn | Hợp lệ: $ok\"; Render-GridRows; Export-AuditFiles -DataObj $script:AuditData -Silent $true; $form.Cursor = [System.Windows.Forms.Cursors]::Default }",
-        "",
-        "$cmbStatus.Add_SelectedIndexChanged({ Render-GridRows }); $txtSearch.Add_TextChanged({ Render-GridRows }); $btnScan.Add_Click({ Refresh-AuditUI })",
-        "",
-        "$btnRemove.Add_Click({ if ($grid.SelectedRows.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show('Vui lòng bấm chọn 1 phần mềm trong bảng danh sách trước khi nhấn Gỡ bỏ.', 'Thông báo', 'OK', 'Warning') | Out-Null; return }; $idx = $grid.SelectedRows[0].Index; if ($idx -lt 0 -or $idx -ge $script:FilteredItems.Count) { return }; $target = $script:FilteredItems[$idx]; if ($target.category -eq 'os') { [System.Windows.Forms.MessageBox]::Show('Không thể gỡ bỏ hệ điều hành Windows.', 'Cảnh báo', 'OK', 'Warning') | Out-Null; return }; $confirm = [System.Windows.Forms.MessageBox]::Show(\"Bạn có chắc chắn muốn gỡ bỏ phần mềm:`r`n$($target.name)?\", 'Xác Nhận Gỡ Bỏ', 'YesNo', 'Question'); if ($confirm -ne 'Yes') { return }; if ([string]::IsNullOrWhiteSpace($target.uninstallStr)) { Start-Process 'appwiz.cpl'; return }; try { $cmd = $target.uninstallStr.Trim(); if ($cmd -match '(?i)msiexec(\\.exe)?\\s+/[IX](\\s*)(\\{[0-9A-Fa-f\\-]+\\})') { $guid = $Matches[3]; Start-Process 'msiexec.exe' -ArgumentList \"/x $guid\" -Wait } elseif ($cmd.StartsWith('\"')) { $endQ = $cmd.IndexOf('\"', 1); $exe = $cmd.Substring(1, $endQ - 1); $args = $cmd.Substring($endQ + 1).Trim(); if ($args) { Start-Process -FilePath $exe -ArgumentList $args -Wait } else { Start-Process -FilePath $exe -Wait } } else { Start-Process 'cmd.exe' -ArgumentList \"/c $cmd\" -Wait }; Refresh-AuditUI } catch { Start-Process 'appwiz.cpl' } })",
-        "",
-        "$btnInstallFoss.Add_Click({ $sel = $fossCatalog[$cmbFoss.SelectedIndex]; $wg = Get-Command 'winget' -ErrorAction SilentlyContinue; if ($wg) { Start-Process 'cmd.exe' -ArgumentList \"/c winget install --id $($sel.Id) -e --accept-package-agreements --accept-source-agreements & pause\" -Wait; Refresh-AuditUI } else { [System.Windows.Forms.MessageBox]::Show(\"Máy chưa cài sẵn Winget. Hệ thống sẽ mở trang tải chính thức của $($sel.Label).\", 'Mở Trang Tải FOSS', 'OK', 'Information') | Out-Null; Start-Process $sel.Url } })",
-        "",
-        "$btnExport.Add_Click({ if ($script:AuditData) { Export-AuditFiles -DataObj $script:AuditData -Silent $false } })",
-        "$form.Add_Shown({ Refresh-AuditUI })",
-        "[void]$form.ShowDialog()"
-    ]
+    <!-- Dữ liệu kịch bản AuditBanQuyen_Direct.bat (Lưu dạng text/plain tránh lỗi escape JSON) -->
+    <script id="directBatData" type="text/plain">
+@echo off
+chcp 65001 >nul
+title IT License Auditor & FOSS Migrator - AuditBanQuyen_Direct
+set "BAT_SELF=%~f0"
+
+powershell -NoProfile -STA -Command "try { $lines = [System.IO.File]::ReadAllLines($env:BAT_SELF, [System.Text.Encoding]::UTF8); $idx = [Array]::IndexOf($lines, '###PS_START###'); if ($idx -lt 0) { throw 'Khong tim thay ma nguon giao dien.' }; $code = ($lines[($idx+1)..($lines.Length-1)] -join [Environment]::NewLine); [ScriptBlock]::Create($code).Invoke() } catch { Write-Host '[LOI]' $_.Exception.Message -ForegroundColor Red; exit 1 }"
+if errorlevel 1 (
+    echo.
+    echo [LOI] Khong the khoi tao giao dien kiem tra. Vui long tich Unblock trong Properties hoac chay Run as administrator.
+    pause
+)
+goto :EOF
+###PS_START###
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+[System.Windows.Forms.Application]::EnableVisualStyles()
+
+$script:AuditData = $null
+$script:RawItems = @()
+$script:FilteredItems = @()
+
+function Test-IsAdmin {
+    try {
+        $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $p = New-Object Security.Principal.WindowsPrincipal($id)
+        return $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    } catch {
+        return $false
+    }
+}
+
+function Convert-DnToDomain {
+    param([string]$Dn)
+    if ([string]::IsNullOrWhiteSpace($Dn)) { return '' }
+    $dcs = [regex]::Matches($Dn, '(?i)DC=([^,]+)') | ForEach-Object { $_.Groups[1].Value }
+    if ($dcs.Count -gt 0) { return ($dcs -join '.') }
+    return $Dn
+}
+
+function Test-IsPrivateOrLocalAddress {
+    param([string]$Addr)
+    if ([string]::IsNullOrWhiteSpace($Addr)) { return $false }
+    $a = ($Addr.Trim() -replace ':\d+$', '').ToLower()
+    if ($a -match '\.local$|\.lan$|\.corp$|\.internal$|\.intra$') { return $true }
+    if ($a -match '^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$') { return $true }
+    if ($a -match '^192\.168\.\d{1,3}\.\d{1,3}$') { return $true }
+    if ($a -match '^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$') { return $true }
+    if ($a -notmatch '\.') { return $true }
+    return $false
+}
+
+function Get-WindowsActivationDetails {
+    $winAppId = '55c92734-d682-4d71-983e-d6ec3f16059f'
+    $slpAll = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.ApplicationID -eq $winAppId -and $_.PartialProductKey }
+    $licensedProduct = $slpAll | Where-Object { $_.LicenseStatus -eq 1 } | Select-Object -First 1
+    $anyProduct = if ($licensedProduct) { $licensedProduct } else { $slpAll | Select-Object -First 1 }
+
+    $regKmsName = ''
+    $kmsIp = ''
+    $actClientInfo = ''
+    $aoName = ''
+    $aoDn = ''
+
+    if ($anyProduct) {
+        if ($anyProduct.KeyManagementServiceMachine) { $regKmsName = $anyProduct.KeyManagementServiceMachine.Trim() }
+        elseif ($anyProduct.DiscoveredKeyManagementServiceMachineName) { $regKmsName = $anyProduct.DiscoveredKeyManagementServiceMachineName.Trim() }
+        elseif ($anyProduct.KeyManagementServiceName) { $regKmsName = $anyProduct.KeyManagementServiceName.Trim() }
+
+        if ($regKmsName -and $anyProduct.KeyManagementServicePort -and ($regKmsName -notmatch ':\d+$')) {
+            $regKmsName = "$($regKmsName):$($anyProduct.KeyManagementServicePort)"
+        }
+        if ($anyProduct.DiscoveredKeyManagementServiceMachineIpAddress) {
+            $kmsIp = $anyProduct.DiscoveredKeyManagementServiceMachineIpAddress.Trim()
+        }
+    }
+
+    $slmgrPath = "$env:SystemRoot\System32\slmgr.vbs"
+    if (Test-Path $slmgrPath) {
+        try {
+            $dlvOut = & cscript //nologo "$slmgrPath" /dlv 2>$null
+            foreach ($line in $dlvOut) {
+                $t = $line.Trim()
+                if ($t -match '^Registered KMS machine name:\s*(.+)$') { $regKmsName = $Matches[1].Trim() }
+                elseif ($t -match '^KMS machine IP address:\s*(.+)$') { $kmsIp = $Matches[1].Trim() }
+                elseif ($t -match '^Most recent successful activation client information:\s*(.+)$') { $actClientInfo = $Matches[1].Trim() }
+                elseif ($t -match '^Activation Object name:\s*(.+)$') { $aoName = $Matches[1].Trim() }
+                elseif ($t -match '^AO DN:\s*(.+)$') { $aoDn = $Matches[1].Trim() }
+            }
+        } catch {}
+    }
+
+    $crackFound = $false
+    $crackReasons = New-Object System.Collections.ArrayList
+
+    $ifeoPath = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SppExtComObj.exe'
+    if (Test-Path $ifeoPath) {
+        $dbg = (Get-ItemProperty -Path $ifeoPath -Name 'Debugger' -ErrorAction SilentlyContinue).Debugger
+        if ($dbg) {
+            $crackFound = $true
+            [void]$crackReasons.Add("IFEO Debugger Hijack ($dbg)")
+        }
+    }
+
+    $hookFiles = @(
+        "$env:SystemRoot\System32\SppExtComObjHook.dll",
+        "$env:SystemRoot\System32\SppExtComObjPatcher.exe",
+        "$env:SystemRoot\SECOH-QAD.exe",
+        "$env:SystemRoot\SECOH-QAD.dll"
+    )
+    foreach ($hf in $hookFiles) {
+        if (Test-Path $hf) {
+            $crackFound = $true
+            [void]$crackReasons.Add("Tap tin hook: $(Split-Path $hf -Leaf)")
+        }
+    }
+
+    $kmsCombined = "$regKmsName $kmsIp".ToLower()
+    $isFakeKms = $false
+    if ($kmsCombined -match 'msguides|digiboy|s8\.uk\.to|lotro|kms8|kms9|kmspico|chinapyg|v0v\.bid|03k\.org|franklv|imouto|xincheng|xykz|cy2617|meu\.cloud|127\.0\.0\.|localhost|0\.0\.0\.0|10\.0\.0\.246|10\.3\.0\.') {
+        $isFakeKms = $true
+        $crackFound = $true
+        [void]$crackReasons.Add("May chu KMS gia lap ($regKmsName $kmsIp)".Trim())
+    }
+
+    try {
+        $badTasks = Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'AutoKMS|KMSpico|HWID|Re-Arm|SppExtComObj' }
+        if ($badTasks) {
+            $crackFound = $true
+            [void]$crackReasons.Add("Tac vu ngam: $(($badTasks | Select-Object -ExpandProperty TaskName) -join ', ')")
+        }
+    } catch {}
+
+    $isLicensed = ($null -ne $licensedProduct) -and (-not $crackFound)
+    $channel = if ($anyProduct) { $anyProduct.Description } else { 'Không xác định' }
+    $pKey = if ($anyProduct) { $anyProduct.PartialProductKey } else { 'N/A' }
+    $expiryText = if ($anyProduct -and $anyProduct.GracePeriodRemaining -eq 0 -and $isLicensed) {
+        'Kích hoạt vĩnh viễn (Permanent)'
+    } elseif ($anyProduct -and $anyProduct.GracePeriodRemaining -gt 0) {
+        "Còn lại $([math]::Round($anyProduct.GracePeriodRemaining / 1440, 0)) ngày"
+    } else {
+        'Chưa kích hoạt'
+    }
+
+    $slService = Get-CimInstance -ClassName SoftwareLicensingService -ErrorAction SilentlyContinue
+    $biosDesc = if ($slService -and $slService.OA3xOriginalProductKeyDescription) {
+        $slService.OA3xOriginalProductKeyDescription
+    } else {
+        'Không tích hợp key OEM trong BIOS'
+    }
+
+    $adDomain = Convert-DnToDomain -Dn $aoDn
+    $sourceLabel = 'Retail / MAK / OEM'
+    $bannerHeadline = ''
+    $badgeText = ''
+
+    if ($crackFound) {
+        $sourceLabel = 'CRACK / KMS GIẢ LẬP'
+        $badgeText = 'KHÔNG PHẢI BẢN QUYỀN (Crack)'
+        $bannerHeadline = "❌ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN — PHÁT HIỆN BẺ KHÓA / KMS GIẢ LẬP"
+    } elseif (-not $isLicensed) {
+        $sourceLabel = 'Chưa kích hoạt'
+        $badgeText = 'KHÔNG PHẢI BẢN QUYỀN'
+        $bannerHeadline = "❌ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN — CHƯA ACTIVE / CẦN XỬ LÝ"
+    } elseif ($actClientInfo -match '(?i)^AD$|^Active Directory') {
+        $domShow = if ($adDomain) { $adDomain } else { 'Miền nội bộ AD' }
+        $sourceLabel = "AD nội bộ ($domShow)"
+        $badgeText = "CÓ BẢN QUYỀN — AD NỘI BỘ ($domShow)"
+        $bannerHeadline = "✅ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — KÍCH HOẠT QUA AD NỘI BỘ (Miền: $domShow)"
+    } elseif ($regKmsName -or $kmsIp) {
+        $kmsAddr = if ($regKmsName -and $kmsIp -and ($regKmsName -notmatch [regex]::Escape($kmsIp))) { "$regKmsName (IP: $kmsIp)" } elseif ($regKmsName) { $regKmsName } else { $kmsIp }
+        $isPriv = (Test-IsPrivateOrLocalAddress -Addr $regKmsName) -or (Test-IsPrivateOrLocalAddress -Addr $kmsIp)
+        if ($isPriv) {
+            $sourceLabel = "KMS nội bộ ($kmsAddr)"
+            $badgeText = "CÓ BẢN QUYỀN — KMS NỘI BỘ"
+            $bannerHeadline = "✅ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — KMS MẠNG NỘI BỘ ($kmsAddr)"
+        } else {
+            $sourceLabel = "KMS máy chủ ($kmsAddr)"
+            $badgeText = "ĐÃ ACTIVE — KMS ($kmsAddr)"
+            $bannerHeadline = "✅ KẾT LUẬN WINDOWS: ĐÃ ACTIVE QUA MÁY CHỦ KMS ($kmsAddr)"
+        }
+    } else {
+        $sourceLabel = 'Bản quyền số / MAK / OEM'
+        $badgeText = 'CÓ BẢN QUYỀN — ĐÃ ACTIVE'
+        $bannerHeadline = "✅ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG ($sourceLabel)"
+    }
+
+    $sourceDetailParts = New-Object System.Collections.ArrayList
+    if ($actClientInfo -match '(?i)^AD$|^Active Directory') {
+        $domShow = if ($adDomain) { $adDomain } else { 'Active Directory' }
+        [void]$sourceDetailParts.Add("Nguồn kích hoạt: AD nội bộ ($domShow)")
+        if ($aoName) { [void]$sourceDetailParts.Add("AO: $aoName") }
+        if ($aoDn) { [void]$sourceDetailParts.Add("AO DN: $aoDn") }
+    } elseif ($regKmsName -or $kmsIp) {
+        $kNameShow = if ($regKmsName) { $regKmsName } else { 'Không rõ tên' }
+        $kIpShow = if ($kmsIp) { " (IP: $kmsIp)" } else { '' }
+        [void]$sourceDetailParts.Add("Registered KMS machine name: $kNameShow$kIpShow")
+    } else {
+        [void]$sourceDetailParts.Add("Nguồn kích hoạt: $sourceLabel (Không dùng KMS/AD)")
+    }
+    [void]$sourceDetailParts.Add("Kênh: $channel")
+    [void]$sourceDetailParts.Add("Key cuối: $pKey")
+    [void]$sourceDetailParts.Add("Thời hạn: $expiryText")
+    [void]$sourceDetailParts.Add("BIOS OEM: $biosDesc")
+
+    $winDetail = if ($crackFound) {
+        "PHÁT HIỆN DẤU HIỆU BẺ KHÓA: $($crackReasons -join '; ') | $($sourceDetailParts -join ' | ')"
+    } elseif ($isLicensed) {
+        "$($sourceDetailParts -join ' | ') | Sạch crack (0/5)"
+    } else {
+        "Chưa kích hoạt bản quyền hợp lệ (LicenseStatus != 1) | $($sourceDetailParts -join ' | ')"
+    }
+
+    return [PSCustomObject]@{
+        isLicensed = $isLicensed
+        sourceLabel = $sourceLabel
+        badgeText = $badgeText
+        bannerHeadline = $bannerHeadline
+        detail = $winDetail
+    }
+}
+
+function Get-OfficeActivationDetails {
+    $offAppId = '0ff1ce15-a989-479d-af46-f275c6370663'
+    $offSlp = Get-CimInstance -ClassName SoftwareLicensingProduct -ErrorAction SilentlyContinue | Where-Object { $_.ApplicationID -eq $offAppId -and $_.PartialProductKey }
+    $offLic = $offSlp | Where-Object { $_.LicenseStatus -eq 1 } | Select-Object -First 1
+    $anyOff = if ($offLic) { $offLic } else { $offSlp | Select-Object -First 1 }
+
+    $regKmsName = ''
+    $kmsIp = ''
+    $actClientInfo = ''
+    $aoName = ''
+    $aoDn = ''
+
+    if ($anyOff) {
+        if ($anyOff.KeyManagementServiceMachine) { $regKmsName = $anyOff.KeyManagementServiceMachine.Trim() }
+        elseif ($anyOff.DiscoveredKeyManagementServiceMachineName) { $regKmsName = $anyOff.DiscoveredKeyManagementServiceMachineName.Trim() }
+        if ($regKmsName -and $anyOff.KeyManagementServicePort -and ($regKmsName -notmatch ':\d+$')) {
+            $regKmsName = "$($regKmsName):$($anyOff.KeyManagementServicePort)"
+        }
+        if ($anyOff.DiscoveredKeyManagementServiceMachineIpAddress) {
+            $kmsIp = $anyOff.DiscoveredKeyManagementServiceMachineIpAddress.Trim()
+        }
+    }
+
+    $osppCandidates = @(
+        "$env:ProgramFiles\Microsoft Office\Office16\ospp.vbs",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office16\ospp.vbs",
+        "$env:ProgramFiles\Microsoft Office\Office15\ospp.vbs",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office15\ospp.vbs"
+    )
+    $osppPath = $osppCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($osppPath) {
+        try {
+            $osppOut = & cscript //nologo "$osppPath" /dstatus 2>$null
+            foreach ($line in $osppOut) {
+                $t = $line.Trim()
+                if ($t -match '^Registered KMS machine name:\s*(.+)$') { $regKmsName = $Matches[1].Trim() }
+                elseif ($t -match '^KMS machine IP address:\s*(.+)$') { $kmsIp = $Matches[1].Trim() }
+                elseif ($t -match '^Most recent successful activation client information:\s*(.+)$') { $actClientInfo = $Matches[1].Trim() }
+                elseif ($t -match '^Activation Object name:\s*(.+)$') { $aoName = $Matches[1].Trim() }
+                elseif ($t -match '^AO DN:\s*(.+)$') { $aoDn = $Matches[1].Trim() }
+            }
+        } catch {}
+    }
+
+    $ohookDll = $null
+    foreach ($dir in @("$env:ProgramFiles\Microsoft Office", "${env:ProgramFiles(x86)}\Microsoft Office")) {
+        if (Test-Path $dir) {
+            $found = Get-ChildItem -Path $dir -Filter 'sppc.dll' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) { $ohookDll = $found.FullName; break }
+        }
+    }
+
+    $kmsCombined = "$regKmsName $kmsIp".ToLower()
+    $isFakeKms = $false
+    if ($kmsCombined -match 'msguides|digiboy|s8\.uk\.to|lotro|kms8|kms9|kmspico|chinapyg|v0v\.bid|03k\.org|franklv|imouto|xincheng|xykz|cy2617|meu\.cloud|127\.0\.0\.|localhost|0\.0\.0\.0|10\.0\.0\.246|10\.3\.0\.') {
+        $isFakeKms = $true
+    }
+
+    return [PSCustomObject]@{
+        isLicensed = ($null -ne $offLic)
+        description = if ($anyOff) { $anyOff.Description } else { '' }
+        partialKey = if ($anyOff) { $anyOff.PartialProductKey } else { '' }
+        graceDays = if ($anyOff -and $anyOff.GracePeriodRemaining -gt 0) { [math]::Round($anyOff.GracePeriodRemaining / 1440, 0) } else { 0 }
+        regKmsName = $regKmsName
+        kmsIp = $kmsIp
+        actClientInfo = $actClientInfo
+        aoName = $aoName
+        aoDn = $aoDn
+        adDomain = (Convert-DnToDomain -Dn $aoDn)
+        ohookDll = $ohookDll
+        isFakeKms = $isFakeKms
+    }
+}
+
+function Get-SystemAudit {
+    $hostName = $env:COMPUTERNAME
+    $userName = $env:USERNAME
+    $isAdmin = Test-IsAdmin
+    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction SilentlyContinue
+    $osName = if ($osInfo) { $osInfo.Caption.Trim() } else { 'Windows OS' }
+    $osVer = if ($osInfo) { "$($osInfo.Version) (Build $($osInfo.BuildNumber))" } else { 'Windows' }
+
+    $winDet = Get-WindowsActivationDetails
+
+    $items = New-Object System.Collections.ArrayList
+    [void]$items.Add([PSCustomObject]@{
+        name = $osName
+        version = $osVer
+        layer = 'Hệ điều hành (WMI / SLMGR)'
+        category = 'os'
+        status = if ($winDet.isLicensed) { 'compliant' } else { 'violation' }
+        verdictBadge = $winDet.badgeText
+        evidence = $winDet.detail
+        fossAlt = 'Hệ điều hành chính'
+        uninstallStr = ''
+    })
+
+    $offDet = Get-OfficeActivationDetails
+
+    $regPaths = @(
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    $seen = @{}
+    $rawApps = Get-ItemProperty -Path $regPaths -ErrorAction SilentlyContinue | Where-Object {
+        $_.DisplayName -and (-not $_.SystemComponent) -and (-not $_.ParentKeyName)
+    }
+
+    foreach ($app in $rawApps) {
+        $n = $app.DisplayName.Trim()
+        if ($seen.ContainsKey($n.ToLower())) { continue }
+        if ($n -match 'Microsoft Visual C\+\+|\.NET|Windows SDK|Update for|Security Update|KB\d{6,}|Windows App Runtime|WebView2') { continue }
+        $seen[$n.ToLower()] = $true
+
+        $ver = if ($app.DisplayVersion) { $app.DisplayVersion } else { 'N/A' }
+        $uStr = if ($app.QuietUninstallString) { $app.QuietUninstallString } elseif ($app.UninstallString) { $app.UninstallString } else { '' }
+
+        $layer = 'Ngoài danh mục chuẩn'
+        $cat = 'unclassified'
+        $st = 'unclassified'
+        $badge = 'CHƯA PHÂN LOẠI'
+        $ev = 'Ứng dụng ngoài danh mục chuẩn — xác minh nghiệp vụ nếu do đơn vị cấp.'
+        $foss = 'Xác minh nguồn gốc'
+
+        if ($n -match 'AutoCAD|Autodesk|Revit|SolidWorks|3ds Max|Maya') {
+            $layer = 'Đồ họa / Kỹ thuật'
+            $cat = 'cad'
+            $st = 'violation'
+            $badge = 'CẦN THUÊ BAO HỢP LỆ (Cao)'
+            $ev = 'Phần mềm thương mại trọng điểm bắt buộc có thuê bao chính hãng còn hạn.'
+            $foss = 'LibreCAD / FreeCAD'
+        } elseif ($n -match 'Microsoft 365|Microsoft Office') {
+            $layer = 'Bộ văn phòng (Office)'
+            $cat = 'office'
+            $graceStr = if ($offDet.graceDays -gt 0) { " | Còn hạn: $($offDet.graceDays) ngày" } else { '' }
+            $kmsNameShow = if ($offDet.regKmsName) { $offDet.regKmsName } else { 'Không dùng KMS' }
+            $kmsIpShow = if ($offDet.kmsIp) { " (IP: $($offDet.kmsIp))" } else { '' }
+
+            if ($offDet.ohookDll) {
+                $st = 'violation'
+                $badge = 'CRACK OHOOK (Vi phạm cao)'
+                $ev = "PHÁT HIỆN CRACK OHOOK: Tệp giả mạo $($offDet.ohookDll) | Kênh: $($offDet.description)"
+            } elseif ($offDet.isFakeKms) {
+                $st = 'violation'
+                $badge = 'CRACK KMS GIẢ LẬP (Vi phạm)'
+                $ev = "CRACK QUA KMS -> Registered KMS machine name: $kmsNameShow$kmsIpShow | Key cuối: $($offDet.partialKey)$graceStr"
+            } elseif ($offDet.actClientInfo -match '(?i)^AD$|^Active Directory') {
+                $domShow = if ($offDet.adDomain) { $offDet.adDomain } else { 'AD nội bộ' }
+                $st = 'compliant'
+                $badge = "BẢN QUYỀN AD NỘI BỘ ($domShow)"
+                $ev = "Kích hoạt qua Active Directory (AD: $domShow) | AO: $($offDet.aoName) | AO DN: $($offDet.aoDn) | Key cuối: $($offDet.partialKey)$graceStr"
+            } elseif ($offDet.regKmsName -or $offDet.kmsIp) {
+                $st = 'warning'
+                $badge = 'KMS MẠNG NỘI BỘ (Đối chiếu)'
+                $ev = "Trỏ về KMS nội bộ -> Registered KMS machine name: $kmsNameShow$kmsIpShow | Key cuối: $($offDet.partialKey)$graceStr"
+            } elseif ($offDet.isLicensed -and ($n -match '365') -and ($offDet.description -match 'VOLUME_MAK|KMS')) {
+                $st = 'violation'
+                $badge = 'SAI KÊNH BẢN QUYỀN (Cao)'
+                $ev = "Bộ cài Microsoft 365 nhưng kích hoạt qua kênh Volume ($($offDet.description)) | Key cuối: $($offDet.partialKey)"
+            } elseif ($offDet.isLicensed) {
+                $st = 'warning'
+                $badge = 'ĐÃ ACTIVE (Cần chứng từ)'
+                $ev = "Kênh: $($offDet.description) | Key cuối: $($offDet.partialKey) | Registered KMS machine name: Không dùng KMS (Retail/MAK) — Lưu kèm chứng từ bản quyền."
+            } else {
+                $st = 'violation'
+                $badge = 'CHƯA KÍCH HOẠT HỢP LỆ'
+                $ev = 'Chưa ghi nhận kênh kích hoạt Office hợp lệ trong WMI/OSPP.'
+            }
+            $foss = 'LibreOffice / OnlyOffice'
+        } elseif ($n -match 'WPS Office') {
+            $layer = 'Bộ văn phòng'
+            $cat = 'office'
+            $st = 'warning'
+            $badge = 'CẦN ĐỐI CHIẾU BẢN QUYỀN'
+            $ev = 'Bản miễn phí có quảng cáo; bản doanh nghiệp yêu cầu mua license.'
+            $foss = 'LibreOffice / OnlyOffice'
+        } elseif ($n -match 'Foxit PDF Editor|Foxit PhantomPDF|Adobe Acrobat') {
+            $layer = 'Xử lý PDF thương mại'
+            $cat = 'cad'
+            $st = 'violation'
+            $badge = 'PHẦN MỀM TRẢ PHÍ'
+            $ev = 'Phần mềm biên tập PDF trả phí — bắt buộc có chứng từ license.'
+            $foss = 'PDFsam Basic'
+        } elseif ($n -match 'Foxit PDF Reader|Adobe Acrobat Reader') {
+            $layer = 'Đọc PDF miễn phí'
+            $cat = 'cad'
+            $st = 'compliant'
+            $badge = 'HỢP LỆ (Miễn phí)'
+            $ev = 'Trình đọc PDF miễn phí hợp pháp.'
+            $foss = 'SumatraPDF'
+        } elseif ($n -match 'WinRAR|WinZip') {
+            $layer = 'Tiện ích hệ thống'
+            $cat = 'utility'
+            $st = 'warning'
+            $badge = 'PHẦN MỀM THƯƠNG MẠI'
+            $ev = 'Phần mềm dùng thử có phí sau 40 ngày — nên chuyển sang 7-Zip miễn phí.'
+            $foss = '7-Zip'
+        } elseif ($n -match 'Internet Download Manager') {
+            $layer = 'Tiện ích tải tệp'
+            $cat = 'utility'
+            $st = 'violation'
+            $badge = 'PHẦN MỀM TRẢ PHÍ'
+            $ev = 'IDM yêu cầu bản quyền trả phí — dễ bị cài bản bẻ khóa gây mất ATTT.'
+            $foss = 'Trình duyệt / Free Download Manager'
+        } elseif ($n -match 'Snagit|Camtasia') {
+            $layer = 'Tiện ích đồ họa / quay màn hình'
+            $cat = 'utility'
+            $st = 'warning'
+            $badge = 'PHẦN MỀM THƯƠNG MẠI'
+            $ev = 'Phần mềm thương mại của TechSmith — có thể thay bằng ShareX / OBS.'
+            $foss = 'ShareX'
+        } elseif ($n -match 'Docker Desktop') {
+            $layer = 'Công cụ lập trình'
+            $cat = 'utility'
+            $st = 'warning'
+            $badge = 'TRẢ PHÍ TỔ CHỨC LỚN'
+            $ev = 'Doanh nghiệp/tổ chức lớn bắt buộc mua gói Docker Business.'
+            $foss = 'Podman Desktop'
+        } elseif ($n -match 'UltraViewer|Chrome Remote Desktop|TeamViewer|AnyDesk') {
+            $layer = 'An toàn thông tin'
+            $cat = 'security'
+            $st = 'warning'
+            $badge = 'RỦI RO ATTT'
+            $ev = 'Phần mềm điều khiển từ xa trên máy cơ quan — cần rà soát theo quy định ATTT.'
+            $foss = 'RustDesk nội bộ'
+        } elseif ($n -match 'CapCut|Steam|Zalo|Telegram|Discord') {
+            $layer = 'Ứng dụng cá nhân'
+            $cat = 'security'
+            $st = 'warning'
+            $badge = 'ỨNG DỤNG CÁ NHÂN'
+            $ev = 'Ứng dụng cá nhân trên máy trạm cơ quan — nên gỡ bỏ nếu không phục vụ công việc.'
+            $foss = 'Kdenlive / Gỡ bỏ'
+        } elseif ($n -match '7-Zip|LibreOffice|ONLYOFFICE|LibreCAD|FreeCAD|SumatraPDF|PDFsam|ShareX|Podman|RustDesk|Kdenlive|GIMP|Inkscape|VLC|Notepad\+\+|OBS Studio|Mozilla Firefox|Google Chrome|Microsoft Edge') {
+            $layer = 'Mã nguồn mở / Miễn phí'
+            $cat = 'utility'
+            $st = 'compliant'
+            $badge = 'HỢP LỆ (FOSS / Miễn phí)'
+            $ev = 'Phần mềm mã nguồn mở hoặc miễn phí hợp pháp 100%.'
+            $foss = 'Đã chuẩn hóa'
+        }
+
+        [void]$items.Add([PSCustomObject]@{
+            name = $n
+            version = $ver
+            layer = $layer
+            category = $cat
+            status = $st
+            verdictBadge = $badge
+            evidence = $ev
+            fossAlt = $foss
+            uninstallStr = $uStr
+        })
+    }
+
+    return [PSCustomObject]@{
+        hostName = $hostName
+        userName = $userName
+        isAdmin = $isAdmin
+        osName = $osName
+        winLicenseVerdict = if ($winDet.isLicensed) { 'licensed' } else { 'unlicensed' }
+        winBannerHeadline = $winDet.bannerHeadline
+        winLicenseDetail = $winDet.detail
+        scanTime = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+        items = $items
+    }
+}
+
+$form = New-Object System.Windows.Forms.Form
+$form.Text = 'IT License Auditor & FOSS Migrator v2.6 — Kiểm Tra Bản Quyền Trực Tiếp (pmanhtu135@gmail.com)'
+$form.Size = New-Object System.Drawing.Size(1200, 750)
+$form.MinimumSize = New-Object System.Drawing.Size(960, 620)
+$form.StartPosition = 'CenterScreen'
+$form.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)
+$form.BackColor = [System.Drawing.Color]::FromArgb(248, 250, 252)
+
+$bannerPanel = New-Object System.Windows.Forms.Panel
+$bannerPanel.Location = New-Object System.Drawing.Point(16, 12)
+$bannerPanel.Size = New-Object System.Drawing.Size(1152, 78)
+$bannerPanel.Anchor = 'Top,Left,Right'
+$bannerPanel.BorderStyle = 'FixedSingle'
+$form.Controls.Add($bannerPanel)
+
+$lblWinVerdict = New-Object System.Windows.Forms.Label
+$lblWinVerdict.Location = New-Object System.Drawing.Point(14, 9)
+$lblWinVerdict.Size = New-Object System.Drawing.Size(1120, 26)
+$lblWinVerdict.Anchor = 'Top,Left,Right'
+$lblWinVerdict.Font = New-Object System.Drawing.Font('Segoe UI', 11.2, [System.Drawing.FontStyle]::Bold)
+$bannerPanel.Controls.Add($lblWinVerdict)
+
+$lblWinDetail = New-Object System.Windows.Forms.Label
+$lblWinDetail.Location = New-Object System.Drawing.Point(14, 39)
+$lblWinDetail.Size = New-Object System.Drawing.Size(1120, 28)
+$lblWinDetail.Anchor = 'Top,Left,Right'
+$lblWinDetail.Font = New-Object System.Drawing.Font('Segoe UI', 9)
+$bannerPanel.Controls.Add($lblWinDetail)
+
+$filterBar = New-Object System.Windows.Forms.FlowLayoutPanel
+$filterBar.Location = New-Object System.Drawing.Point(16, 98)
+$filterBar.Size = New-Object System.Drawing.Size(1152, 36)
+$filterBar.Anchor = 'Top,Left,Right'
+$filterBar.WrapContents = $false
+$filterBar.Padding = New-Object System.Windows.Forms.Padding(0, 2, 0, 0)
+$form.Controls.Add($filterBar)
+
+$lblFilter = New-Object System.Windows.Forms.Label
+$lblFilter.Text = 'Lọc trạng thái:'
+$lblFilter.AutoSize = $true
+$lblFilter.Margin = New-Object System.Windows.Forms.Padding(0, 6, 6, 0)
+$lblFilter.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$filterBar.Controls.Add($lblFilter)
+
+$cmbStatus = New-Object System.Windows.Forms.ComboBox
+$cmbStatus.Size = New-Object System.Drawing.Size(220, 28)
+$cmbStatus.DropDownStyle = 'DropDownList'
+$cmbStatus.Margin = New-Object System.Windows.Forms.Padding(0, 2, 14, 0)
+[void]$cmbStatus.Items.Add('Tất cả hạng mục')
+[void]$cmbStatus.Items.Add('Vi phạm / Không bản quyền')
+[void]$cmbStatus.Items.Add('Cảnh báo / ATTT / Cá nhân')
+[void]$cmbStatus.Items.Add('Chưa phân loại')
+[void]$cmbStatus.Items.Add('Hợp lệ / Có bản quyền')
+$cmbStatus.SelectedIndex = 0
+$filterBar.Controls.Add($cmbStatus)
+
+$lblSearch = New-Object System.Windows.Forms.Label
+$lblSearch.Text = 'Tìm phần mềm:'
+$lblSearch.AutoSize = $true
+$lblSearch.Margin = New-Object System.Windows.Forms.Padding(0, 6, 6, 0)
+$lblSearch.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$filterBar.Controls.Add($lblSearch)
+
+$txtSearch = New-Object System.Windows.Forms.TextBox
+$txtSearch.Size = New-Object System.Drawing.Size(210, 26)
+$txtSearch.Margin = New-Object System.Windows.Forms.Padding(0, 3, 10, 0)
+$filterBar.Controls.Add($txtSearch)
+
+$btnResetFilter = New-Object System.Windows.Forms.Button
+$btnResetFilter.Text = 'Đặt lại lọc'
+$btnResetFilter.Size = New-Object System.Drawing.Size(86, 27)
+$btnResetFilter.Margin = New-Object System.Windows.Forms.Padding(0, 2, 14, 0)
+$btnResetFilter.FlatStyle = 'Flat'
+$btnResetFilter.BackColor = [System.Drawing.Color]::FromArgb(226, 232, 240)
+$btnResetFilter.Font = New-Object System.Drawing.Font('Segoe UI', 8.5, [System.Drawing.FontStyle]::Bold)
+$filterBar.Controls.Add($btnResetFilter)
+
+$lblStats = New-Object System.Windows.Forms.Label
+$lblStats.AutoSize = $true
+$lblStats.Margin = New-Object System.Windows.Forms.Padding(4, 6, 0, 0)
+$lblStats.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$lblStats.ForeColor = [System.Drawing.Color]::FromArgb(30, 41, 59)
+$filterBar.Controls.Add($lblStats)
+
+$grid = New-Object System.Windows.Forms.DataGridView
+$grid.Location = New-Object System.Drawing.Point(16, 140)
+$grid.Size = New-Object System.Drawing.Size(1152, 485)
+$grid.Anchor = 'Top,Bottom,Left,Right'
+$grid.ReadOnly = $true
+$grid.AllowUserToAddRows = $false
+$grid.SelectionMode = 'FullRowSelect'
+$grid.MultiSelect = $false
+$grid.RowHeadersVisible = $false
+$grid.AutoSizeColumnsMode = 'Fill'
+$grid.BackgroundColor = [System.Drawing.Color]::White
+$grid.BorderStyle = 'FixedSingle'
+$grid.RowTemplate.Height = 30
+[void]$grid.Columns.Add('colName', 'Tên Phần Mềm')
+[void]$grid.Columns.Add('colVer', 'Phiên Bản')
+[void]$grid.Columns.Add('colLayer', 'Lớp Kiểm Tra')
+[void]$grid.Columns.Add('colBadge', 'Kết Luận Bản Quyền')
+[void]$grid.Columns.Add('colEv', 'Chi Tiết Kỹ Thuật / Nguồn Kích Hoạt (Nhấp đúp xem đầy đủ)')
+[void]$grid.Columns.Add('colFoss', 'Đề Xuất Thay Thế')
+$grid.Columns[0].FillWeight = 20
+$grid.Columns[1].FillWeight = 9
+$grid.Columns[2].FillWeight = 13
+$grid.Columns[3].FillWeight = 19
+$grid.Columns[4].FillWeight = 27
+$grid.Columns[5].FillWeight = 12
+$form.Controls.Add($grid)
+
+$grid.Add_CellDoubleClick({
+    param($sender, $e)
+    if ($e.RowIndex -lt 0 -or $e.RowIndex -ge $script:FilteredItems.Count) { return }
+    $it = $script:FilteredItems[$e.RowIndex]
+    $msg = "Phần mềm: $($it.name)`r`nPhiên bản: $($it.version)`r`nLớp kiểm tra: $($it.layer)`r`nKết luận: $($it.verdictBadge)`r`n--------------------------------------------------`r`nChi tiết kỹ thuật / Nguồn kích hoạt:`r`n$($it.evidence)`r`n--------------------------------------------------`r`nĐề xuất thay thế: $($it.fossAlt)"
+    [System.Windows.Forms.MessageBox]::Show($msg, "Chi Tiết Bản Quyền — $($it.name)", 'OK', 'Information') | Out-Null
+})
+
+$btnScan = New-Object System.Windows.Forms.Button
+$btnScan.Text = '1. Quét Lại'
+$btnScan.Location = New-Object System.Drawing.Point(16, 640)
+$btnScan.Size = New-Object System.Drawing.Size(115, 42)
+$btnScan.Anchor = 'Bottom,Left'
+$btnScan.BackColor = [System.Drawing.Color]::FromArgb(37, 99, 235)
+$btnScan.ForeColor = [System.Drawing.Color]::White
+$btnScan.FlatStyle = 'Flat'
+$btnScan.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnScan)
+
+$btnActivateWin = New-Object System.Windows.Forms.Button
+$btnActivateWin.Text = '2. Active Win Nội Bộ'
+$btnActivateWin.Location = New-Object System.Drawing.Point(137, 640)
+$btnActivateWin.Size = New-Object System.Drawing.Size(155, 42)
+$btnActivateWin.Anchor = 'Bottom,Left'
+$btnActivateWin.BackColor = [System.Drawing.Color]::FromArgb(13, 148, 136)
+$btnActivateWin.ForeColor = [System.Drawing.Color]::White
+$btnActivateWin.FlatStyle = 'Flat'
+$btnActivateWin.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnActivateWin)
+
+$btnActivateOffice = New-Object System.Windows.Forms.Button
+$btnActivateOffice.Text = '3. Active Office Nội Bộ'
+$btnActivateOffice.Location = New-Object System.Drawing.Point(298, 640)
+$btnActivateOffice.Size = New-Object System.Drawing.Size(165, 42)
+$btnActivateOffice.Anchor = 'Bottom,Left'
+$btnActivateOffice.BackColor = [System.Drawing.Color]::FromArgb(217, 119, 6)
+$btnActivateOffice.ForeColor = [System.Drawing.Color]::White
+$btnActivateOffice.FlatStyle = 'Flat'
+$btnActivateOffice.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnActivateOffice)
+
+$btnRemove = New-Object System.Windows.Forms.Button
+$btnRemove.Text = '4. Gỡ Bỏ Phần Mềm'
+$btnRemove.Location = New-Object System.Drawing.Point(469, 640)
+$btnRemove.Size = New-Object System.Drawing.Size(145, 42)
+$btnRemove.Anchor = 'Bottom,Left'
+$btnRemove.BackColor = [System.Drawing.Color]::FromArgb(225, 29, 72)
+$btnRemove.ForeColor = [System.Drawing.Color]::White
+$btnRemove.FlatStyle = 'Flat'
+$btnRemove.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnRemove)
+
+$cmbFoss = New-Object System.Windows.Forms.ComboBox
+$cmbFoss.Location = New-Object System.Drawing.Point(620, 646)
+$cmbFoss.Size = New-Object System.Drawing.Size(175, 32)
+$cmbFoss.Anchor = 'Bottom,Left'
+$cmbFoss.DropDownStyle = 'DropDownList'
+$fossCatalog = @(
+    @{ Label = '7-Zip (Thay WinRAR)'; Id = '7zip.7zip'; Url = 'https://www.7-zip.org/download.html' },
+    @{ Label = 'LibreOffice (Thay Office)'; Id = 'TheDocumentFoundation.LibreOffice'; Url = 'https://www.libreoffice.org/download/download-libreoffice/' },
+    @{ Label = 'OnlyOffice (Thay Office)'; Id = 'ONLYOFFICE.DesktopEditors'; Url = 'https://www.onlyoffice.com/download-desktop.aspx' },
+    @{ Label = 'LibreCAD (Thay AutoCAD 2D)'; Id = 'LibreCAD.LibreCAD'; Url = 'https://librecad.org/' },
+    @{ Label = 'FreeCAD (Thay AutoCAD 3D)'; Id = 'FreeCAD.FreeCAD'; Url = 'https://www.freecad.org/downloads.php' },
+    @{ Label = 'SumatraPDF (Thay Foxit Reader)'; Id = 'SumatraPDF.SumatraPDF'; Url = 'https://www.sumatrapdfreader.org/download-free-pdf-viewer' },
+    @{ Label = 'PDFsam Basic (Thay Foxit Editor)'; Id = 'PDFsam.PDFsam'; Url = 'https://pdfsam.org/download-pdfsam-basic/' },
+    @{ Label = 'ShareX (Thay Snagit)'; Id = 'ShareX.ShareX'; Url = 'https://getsharex.com/' },
+    @{ Label = 'Podman Desktop (Thay Docker)'; Id = 'RedHat.Podman-Desktop'; Url = 'https://podman-desktop.io/' },
+    @{ Label = 'RustDesk (Thay UltraViewer)'; Id = 'RustDesk.RustDesk'; Url = 'https://rustdesk.com/' },
+    @{ Label = 'Kdenlive (Thay CapCut)'; Id = 'KDE.Kdenlive'; Url = 'https://kdenlive.org/en/download/' }
+)
+foreach ($fc in $fossCatalog) { [void]$cmbFoss.Items.Add($fc.Label) }
+$cmbFoss.SelectedIndex = 0
+$form.Controls.Add($cmbFoss)
+
+$btnInstallFoss = New-Object System.Windows.Forms.Button
+$btnInstallFoss.Text = '5. Cài Đặt FOSS'
+$btnInstallFoss.Location = New-Object System.Drawing.Point(801, 640)
+$btnInstallFoss.Size = New-Object System.Drawing.Size(125, 42)
+$btnInstallFoss.Anchor = 'Bottom,Left'
+$btnInstallFoss.BackColor = [System.Drawing.Color]::FromArgb(5, 150, 105)
+$btnInstallFoss.ForeColor = [System.Drawing.Color]::White
+$btnInstallFoss.FlatStyle = 'Flat'
+$btnInstallFoss.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnInstallFoss)
+
+$btnExport = New-Object System.Windows.Forms.Button
+$btnExport.Text = '6. Xuất JSON & CSV'
+$btnExport.Location = New-Object System.Drawing.Point(942, 640)
+$btnExport.Size = New-Object System.Drawing.Size(150, 42)
+$btnExport.Anchor = 'Bottom,Right'
+$btnExport.BackColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
+$btnExport.ForeColor = [System.Drawing.Color]::White
+$btnExport.FlatStyle = 'Flat'
+$btnExport.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$form.Controls.Add($btnExport)
+
+$btnClose = New-Object System.Windows.Forms.Button
+$btnClose.Text = 'Thoát'
+$btnClose.Location = New-Object System.Drawing.Point(1098, 640)
+$btnClose.Size = New-Object System.Drawing.Size(70, 42)
+$btnClose.Anchor = 'Bottom,Right'
+$btnClose.FlatStyle = 'Flat'
+$btnClose.Add_Click({ $form.Close() })
+$form.Controls.Add($btnClose)
+
+function Export-AuditFiles {
+    param($DataObj, [bool]$Silent = $false)
+    $desk = [Environment]::GetFolderPath('Desktop')
+    if (-not (Test-Path $desk)) { $desk = "$env:USERPROFILE\Desktop" }
+    $jsonPath = Join-Path $desk 'ket_qua_quet_may.json'
+    $csvPath = Join-Path $desk 'BaoCao_BanQuyen_MayTram.csv'
+
+    $cleanItems = $DataObj.items | ForEach-Object {
+        [PSCustomObject]@{
+            name = $_.name
+            version = $_.version
+            layer = $_.layer
+            category = $_.category
+            status = $_.status
+            verdictBadge = $_.verdictBadge
+            evidence = $_.evidence
+            fossAlt = $_.fossAlt
+        }
+    }
+    $exportObj = [PSCustomObject]@{
+        hostName = $DataObj.hostName
+        osName = $DataObj.osName
+        winLicenseVerdict = $DataObj.winLicenseVerdict
+        winBannerHeadline = $DataObj.winBannerHeadline
+        winLicenseDetail = $DataObj.winLicenseDetail
+        scanTime = $DataObj.scanTime
+        items = $cleanItems
+    }
+    $jsonStr = $exportObj | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($jsonPath, $jsonStr, [System.Text.UTF8Encoding]::new($true))
+    $cleanItems | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
+    if (-not $Silent) {
+        [System.Windows.Forms.MessageBox]::Show("Đã xuất thành công 2 tệp báo cáo ra Desktop:`r`n- $jsonPath`r`n- $csvPath", 'Xuất Báo Cáo Thành Công', 'OK', 'Information') | Out-Null
+    }
+}
+
+function Render-GridRows {
+    if (-not $script:RawItems) { return }
+    $stIdx = [int]$cmbStatus.SelectedIndex
+    $kw = ([string]$txtSearch.Text).Trim().ToLower()
+
+    $targetStatus = ''
+    if ($stIdx -eq 1) { $targetStatus = 'violation' }
+    elseif ($stIdx -eq 2) { $targetStatus = 'warning' }
+    elseif ($stIdx -eq 3) { $targetStatus = 'unclassified' }
+    elseif ($stIdx -eq 4) { $targetStatus = 'compliant' }
+
+    $filtered = New-Object System.Collections.ArrayList
+    foreach ($it in $script:RawItems) {
+        $itemStatus = ([string]$it.status).Trim().ToLower()
+        if ($targetStatus -and ($itemStatus -ne $targetStatus)) { continue }
+
+        if ($kw) {
+            $haystack = "$([string]$it.name) $([string]$it.evidence) $([string]$it.layer) $([string]$it.verdictBadge)".ToLower()
+            if (-not $haystack.Contains($kw)) { continue }
+        }
+        [void]$filtered.Add($it)
+    }
+
+    $script:FilteredItems = @($filtered)
+    $grid.SuspendLayout()
+    $grid.Rows.Clear()
+
+    foreach ($it in $script:FilteredItems) {
+        $rowIdx = $grid.Rows.Add($it.name, $it.version, $it.layer, $it.verdictBadge, $it.evidence, $it.fossAlt)
+        $row = $grid.Rows[$rowIdx]
+        if ($it.status -eq 'violation') {
+            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242)
+            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57)
+        } elseif ($it.status -eq 'warning') {
+            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(255, 251, 235)
+            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(146, 64, 14)
+        } elseif ($it.status -eq 'unclassified') {
+            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(238, 242, 255)
+            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(55, 48, 163)
+        } elseif ($it.status -eq 'compliant') {
+            $row.DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245)
+            $row.DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70)
+        }
+    }
+    $grid.ClearSelection()
+    $grid.ResumeLayout()
+
+    $tot = $script:RawItems.Count
+    $shown = $script:FilteredItems.Count
+    $viol = @($script:RawItems | Where-Object { $_.status -eq 'violation' }).Count
+    $warn = @($script:RawItems | Where-Object { $_.status -eq 'warning' }).Count
+    $uncl = @($script:RawItems | Where-Object { $_.status -eq 'unclassified' }).Count
+    $ok = @($script:RawItems | Where-Object { $_.status -eq 'compliant' }).Count
+    $lblStats.Text = "Hiển thị: $shown/$tot | Vi phạm: $viol | Cảnh báo: $warn | Chưa PL: $uncl | Hợp lệ: $ok"
+}
+
+function Refresh-AuditUI {
+    $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+    $script:AuditData = Get-SystemAudit
+    $script:RawItems = @($script:AuditData.items)
+
+    $roleTag = if ($script:AuditData.isAdmin) { 'Quyền Administrator' } else { 'Quyền User thường (Nên chạy Run as administrator để gỡ phần mềm)' }
+
+    if ($script:AuditData.winLicenseVerdict -eq 'licensed') {
+        $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(236, 253, 245)
+        $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(6, 95, 70)
+        $lblWinVerdict.Text = "$($script:AuditData.winBannerHeadline) — $($script:AuditData.osName)"
+        $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(4, 120, 87)
+        $lblWinDetail.Text = "Máy: $($script:AuditData.hostName) [$roleTag] | $($script:AuditData.winLicenseDetail)"
+    } else {
+        $bannerPanel.BackColor = [System.Drawing.Color]::FromArgb(255, 241, 242)
+        $lblWinVerdict.ForeColor = [System.Drawing.Color]::FromArgb(159, 18, 57)
+        $lblWinVerdict.Text = "$($script:AuditData.winBannerHeadline) — $($script:AuditData.osName)"
+        $lblWinDetail.ForeColor = [System.Drawing.Color]::FromArgb(190, 18, 60)
+        $lblWinDetail.Text = "Máy: $($script:AuditData.hostName) [$roleTag] | $($script:AuditData.winLicenseDetail)"
+    }
+
+    Render-GridRows
+    Export-AuditFiles -DataObj $script:AuditData -Silent $true
+    $form.Cursor = [System.Windows.Forms.Cursors]::Default
+}
+
+$cmbStatus.Add_SelectedIndexChanged({ Render-GridRows })
+$cmbStatus.Add_SelectionChangeCommitted({ Render-GridRows })
+$txtSearch.Add_TextChanged({ Render-GridRows })
+$btnResetFilter.Add_Click({
+    $cmbStatus.SelectedIndex = 0
+    $txtSearch.Text = ''
+    Render-GridRows
+})
+$btnScan.Add_Click({ Refresh-AuditUI })
+
+$btnRemove.Add_Click({
+    if ($grid.SelectedRows.Count -eq 0) {
+        [System.Windows.Forms.MessageBox]::Show('Vui lòng bấm chọn 1 phần mềm trong bảng danh sách trước khi nhấn Gỡ bỏ.', 'Thông báo', 'OK', 'Warning') | Out-Null
+        return
+    }
+    $idx = $grid.SelectedRows[0].Index
+    if ($idx -lt 0 -or $idx -ge $script:FilteredItems.Count) { return }
+    $target = $script:FilteredItems[$idx]
+
+    if ($target.category -eq 'os') {
+        [System.Windows.Forms.MessageBox]::Show('Không thể gỡ bỏ hệ điều hành Windows.', 'Cảnh báo', 'OK', 'Warning') | Out-Null
+        return
+    }
+    $confirm = [System.Windows.Forms.MessageBox]::Show("Bạn có chắc chắn muốn gỡ bỏ phần mềm:`r`n$($target.name)?", 'Xác Nhận Gỡ Bỏ', 'YesNo', 'Question')
+    if ($confirm -ne 'Yes') { return }
+
+    if ([string]::IsNullOrWhiteSpace($target.uninstallStr)) {
+        Start-Process 'appwiz.cpl'
+        return
+    }
+    try {
+        $cmd = $target.uninstallStr.Trim()
+        if ($cmd -match '(?i)msiexec(\.exe)?\s+/[IX](\s*)(\{[0-9A-Fa-f\-]+\})') {
+            $guid = $Matches[3]
+            Start-Process 'msiexec.exe' -ArgumentList "/x $guid" -Wait
+        } elseif ($cmd.StartsWith('"')) {
+            $endQ = $cmd.IndexOf('"', 1)
+            $exe = $cmd.Substring(1, $endQ - 1)
+            $unArgs = $cmd.Substring($endQ + 1).Trim()
+            if ($unArgs) {
+                Start-Process -FilePath $exe -ArgumentList $unArgs -Wait
+            } else {
+                Start-Process -FilePath $exe -Wait
+            }
+        } else {
+            Start-Process 'cmd.exe' -ArgumentList "/c $cmd" -Wait
+        }
+        Refresh-AuditUI
+    } catch {
+        Start-Process 'appwiz.cpl'
+    }
+})
+
+$btnInstallFoss.Add_Click({
+    $sel = $fossCatalog[$cmbFoss.SelectedIndex]
+    $wg = Get-Command 'winget' -ErrorAction SilentlyContinue
+    if ($wg) {
+        Start-Process 'cmd.exe' -ArgumentList "/c winget install --id $($sel.Id) -e --accept-package-agreements --accept-source-agreements & pause" -Wait
+        Refresh-AuditUI
+    } else {
+        [System.Windows.Forms.MessageBox]::Show("Máy chưa cài sẵn Winget. Hệ thống sẽ mở trang tải chính thức của $($sel.Label).", 'Mở Trang Tải FOSS', 'OK', 'Information') | Out-Null
+        Start-Process $sel.Url
+    }
+})
+
+$btnExport.Add_Click({
+    if ($script:AuditData) { Export-AuditFiles -DataObj $script:AuditData -Silent $false }
+})
+
+function Invoke-SlmgrStep {
+    param([string[]]$SlmgrArgs)
+    $slmgrFile = "$env:SystemRoot\System32\slmgr.vbs"
+    $outLines = & cscript //nologo "$slmgrFile" @SlmgrArgs 2>&1
+    $code = $LASTEXITCODE
+    $text = ($outLines | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ }) -join ' | '
+    $hasErr = ($code -ne 0) -or ($text -match '(?i)Error:|0x[0-9a-f]{6,8}')
+    return [PSCustomObject]@{
+        Success = (-not $hasErr)
+        ExitCode = $code
+        Output = $text
+    }
+}
+
+$btnActivateWin.Add_Click({
+    if (-not (Test-IsAdmin)) {
+        $askAdmin = [System.Windows.Forms.MessageBox]::Show(
+            "Lệnh slmgr yêu cầu quyền Administrator để kích hoạt bản quyền Windows.`r`nBạn có muốn khởi động lại công cụ với quyền Administrator ngay bây giờ không?",
+            'Yêu Cầu Quyền Administrator',
+            'YesNo',
+            'Warning'
+        )
+        if ($askAdmin -eq 'Yes') {
+            try {
+                Start-Process -FilePath $env:BAT_SELF -Verb RunAs
+                $form.Close()
+            } catch {
+                [System.Windows.Forms.MessageBox]::Show('Không thể nâng quyền Administrator. Vui lòng nhấp chuột phải vào tệp .BAT và chọn Run as administrator.', 'Thông báo', 'OK', 'Error') | Out-Null
+            }
+        }
+        return
+    }
+
+    $kmsKey = 'W269N-WFGWX-YVC9B-4J6C9-T83GX'
+    $kmsHost = 'kms.cria.local'
+
+    $confirmAct = [System.Windows.Forms.MessageBox]::Show(
+        "Thực hiện kích hoạt bản quyền Windows theo cấu hình nội bộ:`r`n- Product Key (GVLK): $kmsKey`r`n- Máy chủ KMS nội bộ: $kmsHost`r`n`r`n(Nếu xảy ra lỗi, hệ thống sẽ tự động chạy slmgr /upk và slmgr /rearm)`r`nBạn có muốn tiếp tục không?",
+        'Kích Hoạt Bản Quyền Windows Nội Bộ',
+        'YesNo',
+        'Question'
+    )
+    if ($confirmAct -ne 'Yes') { return }
+
+    $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+    $logList = New-Object System.Collections.ArrayList
+
+    $step1 = Invoke-SlmgrStep -SlmgrArgs @('/ipk', $kmsKey)
+    [void]$logList.Add("[1] slmgr /ipk $kmsKey -> $($step1.Output)")
+
+    $step2 = $null
+    $step3 = $null
+    if ($step1.Success) {
+        $step2 = Invoke-SlmgrStep -SlmgrArgs @('/skms', $kmsHost)
+        [void]$logList.Add("[2] slmgr /skms $kmsHost -> $($step2.Output)")
+    }
+    if ($step1.Success -and $step2.Success) {
+        $step3 = Invoke-SlmgrStep -SlmgrArgs @('/ato')
+        [void]$logList.Add("[3] slmgr /ato -> $($step3.Output)")
+    }
+
+    if ($step1.Success -and $step2.Success -and $step3.Success) {
+        $form.Cursor = [System.Windows.Forms.Cursors]::Default
+        [System.Windows.Forms.MessageBox]::Show(
+            "KÍCH HOẠT BẢN QUYỀN WINDOWS THÀNH CÔNG!`r`n`r`n$($logList -join "`r`n")",
+            'Kích Hoạt Thành Công',
+            'OK',
+            'Information'
+        ) | Out-Null
+        Refresh-AuditUI
+    } else {
+        $fbUpk = Invoke-SlmgrStep -SlmgrArgs @('/upk')
+        [void]$logList.Add("[Khắc phục 1] slmgr /upk -> $($fbUpk.Output)")
+
+        $fbRearm = Invoke-SlmgrStep -SlmgrArgs @('/rearm')
+        [void]$logList.Add("[Khắc phục 2] slmgr /rearm -> $($fbRearm.Output)")
+
+        $form.Cursor = [System.Windows.Forms.Cursors]::Default
+        [System.Windows.Forms.MessageBox]::Show(
+            "KÍCH HOẠT GẶP LỖI — ĐÃ TỰ ĐỘNG CHẠY SLMRG /UPK VÀ SLMGR /REARM:`r`n`r`n$($logList -join "`r`n")`r`n`r`nLưu ý: Vui lòng khởi động lại máy tính sau lệnh /rearm rồi bấm '2. Active Win Nội Bộ' để thử lại.",
+            'Lỗi Kích Hoạt — Đã Đặt Lại Trạng Thái (Rearm)',
+            'OK',
+            'Warning'
+        ) | Out-Null
+        Refresh-AuditUI
+    }
+})
+
+function Invoke-OsppStep {
+    param(
+        [string]$OsppPath,
+        [string]$OsppArg
+    )
+    $outLines = & cscript //nologo "$OsppPath" $OsppArg 2>&1
+    $code = $LASTEXITCODE
+    $text = ($outLines | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ -and ($_ -notmatch '^-+$|Processing|Exiting') }) -join ' | '
+    $hasErr = ($code -ne 0) -or ($text -match '(?i)ERROR CODE:|ERROR DESCRIPTION:')
+    return [PSCustomObject]@{
+        Success = (-not $hasErr)
+        ExitCode = $code
+        Output = $text
+    }
+}
+
+$btnActivateOffice.Add_Click({
+    if (-not (Test-IsAdmin)) {
+        $askAdmin = [System.Windows.Forms.MessageBox]::Show(
+            "Lệnh cscript ospp.vbs yêu cầu quyền Administrator để kích hoạt bản quyền Office.`r`nBạn có muốn khởi động lại công cụ với quyền Administrator ngay bây giờ không?",
+            'Yêu Cầu Quyền Administrator',
+            'YesNo',
+            'Warning'
+        )
+        if ($askAdmin -eq 'Yes') {
+            try {
+                Start-Process -FilePath $env:BAT_SELF -Verb RunAs
+                $form.Close()
+            } catch {
+                [System.Windows.Forms.MessageBox]::Show('Không thể nâng quyền Administrator. Vui lòng nhấp chuột phải vào tệp .BAT và chọn Run as administrator.', 'Thông báo', 'OK', 'Error') | Out-Null
+            }
+        }
+        return
+    }
+
+    $osppCandidates = @(
+        "$env:ProgramFiles\Microsoft Office\Office16\ospp.vbs",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office16\ospp.vbs",
+        "$env:ProgramFiles\Microsoft Office\Office15\ospp.vbs",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office15\ospp.vbs"
+    )
+    $osppFile = $osppCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    if (-not $osppFile) {
+        [System.Windows.Forms.MessageBox]::Show(
+            "Không tìm thấy tệp ospp.vbs trong thư mục cài đặt Microsoft Office (Office16 / Office15).`r`nVui lòng kiểm tra lại xem máy đã cài đặt Microsoft Office bản Volume hay chưa.",
+            'Không Tìm Thấy Microsoft Office',
+            'OK',
+            'Error'
+        ) | Out-Null
+        return
+    }
+
+    $officeDir = Split-Path $osppFile -Parent
+    $officeKey = 'NMMKJ-6RK4F-KMJVX-8D9MJ-6MWKP'
+    $officeKmsHost = 'kms.cria.local'
+    $officeKmsPort = '1688'
+
+    $confirmOff = [System.Windows.Forms.MessageBox]::Show(
+        "Thực hiện kích hoạt Microsoft Office theo cấu hình KMS nội bộ:`r`n- Thư mục Office: $officeDir`r`n- Product Key (GVLK): $officeKey`r`n- Máy chủ KMS nội bộ: ${officeKmsHost}:${officeKmsPort}`r`n`r`nBạn có muốn tiếp tục không?",
+        'Kích Hoạt Microsoft Office Nội Bộ',
+        'YesNo',
+        'Question'
+    )
+    if ($confirmOff -ne 'Yes') { return }
+
+    $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+    $logList = New-Object System.Collections.ArrayList
+    $prevDir = Get-Location
+
+    try {
+        Set-Location -Path $officeDir
+        [void]$logList.Add("[Thư mục] cd /d `"$officeDir`"")
+
+        $s1 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/setprt:$officeKmsPort"
+        [void]$logList.Add("[1] ospp.vbs /setprt:$officeKmsPort -> $($s1.Output)")
+
+        $null = Invoke-OsppStep -OsppPath $osppFile -OsppArg '/unpkey:6MWKP'
+        [void]$logList.Add("[2] ospp.vbs /unpkey:6MWKP -> Đã xử lý key cũ (nếu có)")
+
+        $s3 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/inpkey:$officeKey"
+        [void]$logList.Add("[3] ospp.vbs /inpkey:$officeKey -> $($s3.Output)")
+
+        $s4 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/sethst:$officeKmsHost"
+        [void]$logList.Add("[4] ospp.vbs /sethst:$officeKmsHost -> $($s4.Output)")
+
+        $s5 = Invoke-OsppStep -OsppPath $osppFile -OsppArg '/act'
+        [void]$logList.Add("[5] ospp.vbs /act -> $($s5.Output)")
+
+        $isActivated = $s5.Success -and ($s5.Output -match '(?i)Product activation successful')
+        $form.Cursor = [System.Windows.Forms.Cursors]::Default
+
+        if ($isActivated) {
+            [System.Windows.Forms.MessageBox]::Show(
+                "KÍCH HOẠT MICROSOFT OFFICE THÀNH CÔNG!`r`n`r`n$($logList -join "`r`n")",
+                'Kích Hoạt Office Thành Công',
+                'OK',
+                'Information'
+            ) | Out-Null
+        } else {
+            [System.Windows.Forms.MessageBox]::Show(
+                "QUÁ TRÌNH KÍCH HOẠT OFFICE CHƯA HOÀN TẤT — CHI TIẾT NHẬT KÝ:`r`n`r`n$($logList -join "`r`n")",
+                'Cảnh Báo Kích Hoạt Office',
+                'OK',
+                'Warning'
+            ) | Out-Null
+        }
+        Refresh-AuditUI
+    } finally {
+        Set-Location -Path $prevDir
+        $form.Cursor = [System.Windows.Forms.Cursors]::Default
+    }
+})
+
+$form.Add_Shown({ Refresh-AuditUI })
+[void]$form.ShowDialog()
     </script>
 
     <script>
@@ -446,47 +1360,49 @@
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         const FOSS_LIST = [
-            { id: '7zip', name: '7-Zip', replaces: 'WinRAR / WinZip', license: 'LGPL / BSD', url: 'https://www.7-zip.org/download.html' },
-            { id: 'libreoffice', name: 'LibreOffice', replaces: 'Microsoft Office', license: 'MPL 2.0', url: 'https://www.libreoffice.org/download/download-libreoffice/' },
-            { id: 'onlyoffice', name: 'OnlyOffice Desktop', replaces: 'Microsoft Office', license: 'AGPLv3', url: 'https://www.onlyoffice.com/download-desktop.aspx' },
-            { id: 'librecad', name: 'LibreCAD', replaces: 'AutoCAD (2D)', license: 'GPLv2', url: 'https://librecad.org/' },
-            { id: 'freecad', name: 'FreeCAD', replaces: 'AutoCAD (2D/3D)', license: 'LGPLv2+', url: 'https://www.freecad.org/downloads.php' },
-            { id: 'sumatrapdf', name: 'SumatraPDF', replaces: 'Foxit Reader', license: 'GPLv3', url: 'https://www.sumatrapdfreader.org/download-free-pdf-viewer' },
-            { id: 'pdfsam', name: 'PDFsam Basic', replaces: 'Foxit PDF Editor', license: 'AGPLv3', url: 'https://pdfsam.org/download-pdfsam-basic/' },
-            { id: 'sharex', name: 'ShareX', replaces: 'TechSmith Snagit', license: 'GPLv3', url: 'https://getsharex.com/' },
-            { id: 'podman', name: 'Podman Desktop', replaces: 'Docker Desktop', license: 'Apache 2.0', url: 'https://podman-desktop.io/' },
-            { id: 'rustdesk', name: 'RustDesk', replaces: 'UltraViewer / TeamViewer', license: 'AGPLv3', url: 'https://rustdesk.com/' },
-            { id: 'kdenlive', name: 'Kdenlive', replaces: 'CapCut', license: 'GPLv3', url: 'https://kdenlive.org/en/download/' },
-            { id: 'gimp', name: 'GIMP', replaces: 'Adobe Photoshop', license: 'GPLv3', url: 'https://www.gimp.org/downloads/' }
+            { id: '7zip', name: '7-Zip', license: 'LGPL / Miễn phí', replaces: 'WinRAR / WinZip', url: 'https://www.7-zip.org/download.html' },
+            { id: 'libreoffice', name: 'LibreOffice', license: 'MPLv2 / Miễn phí', replaces: 'Microsoft Office / WPS', url: 'https://www.libreoffice.org/download/download-libreoffice/' },
+            { id: 'onlyoffice', name: 'OnlyOffice Desktop', license: 'AGPLv3 / Miễn phí', replaces: 'Microsoft Office', url: 'https://www.onlyoffice.com/download-desktop.aspx' },
+            { id: 'librecad', name: 'LibreCAD', license: 'GPLv2 / Miễn phí', replaces: 'AutoCAD 2D / LT', url: 'https://librecad.org/' },
+            { id: 'freecad', name: 'FreeCAD', license: 'LGPLv2+ / Miễn phí', replaces: 'AutoCAD 3D / SolidWorks', url: 'https://www.freecad.org/downloads.php' },
+            { id: 'sumatrapdf', name: 'SumatraPDF', license: 'GPLv3 / Miễn phí', replaces: 'Foxit / Adobe Reader', url: 'https://www.sumatrapdfreader.org/download-free-pdf-viewer' },
+            { id: 'pdfsam', name: 'PDFsam Basic', license: 'AGPLv3 / Miễn phí', replaces: 'Foxit PDF Editor / Acrobat', url: 'https://pdfsam.org/download-pdfsam-basic/' },
+            { id: 'sharex', name: 'ShareX', license: 'GPLv3 / Miễn phí', replaces: 'TechSmith Snagit', url: 'https://getsharex.com/' },
+            { id: 'podman', name: 'Podman Desktop', license: 'Apache 2.0 / Miễn phí', replaces: 'Docker Desktop', url: 'https://podman-desktop.io/' },
+            { id: 'rustdesk', name: 'RustDesk', license: 'AGPLv3 / Miễn phí', replaces: 'UltraViewer / TeamViewer', url: 'https://rustdesk.com/' },
+            { id: 'kdenlive', name: 'Kdenlive', license: 'GPLv3 / Miễn phí', replaces: 'CapCut / Premiere', url: 'https://kdenlive.org/en/download/' },
+            { id: 'gimp', name: 'GIMP & Inkscape', license: 'GPLv3 / Miễn phí', replaces: 'Photoshop / Illustrator', url: 'https://www.gimp.org/downloads/' }
         ];
 
-        let state = {
-            hostName: 'MAY-TRAM-V3671',
+        const state = {
+            hostName: 'MAY-TRAM-01',
             osName: 'Windows 11 Pro for Workstations',
             winLicensed: true,
-            winChannel: 'Volume:MAK (Key cuối: 9TQMX)',
-            winExpiry: 'Kích hoạt vĩnh viễn (Permanent)',
+            winHeadline: '✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — KÍCH HOẠT QUA AD NỘI BỘ (Miền: cria.local)',
+            winChannel: 'Windows(R), Workstation channel (AD nội bộ: cria.local)',
+            winExpiry: 'Còn lại 176 ngày (Tự động gia hạn nội bộ)',
             winBios: 'Windows Home Single Language (BIOS OA3x)',
             activeCategory: 'all',
-            items: [],
-            pendingId: null
+            pendingId: null,
+            items: []
         };
 
         function loadDemoData() {
-            state.hostName = 'MAY-TRAM-V3671';
+            state.hostName = 'MAY-TRAM-01';
             state.osName = 'Windows 11 Pro for Workstations';
             state.winLicensed = true;
-            state.winChannel = 'Volume:MAK (Key cuối: 9TQMX)';
-            state.winExpiry = 'Kích hoạt vĩnh viễn (Permanent)';
+            state.winHeadline = '✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — KÍCH HOẠT QUA AD NỘI BỘ (Miền: cria.local)';
+            state.winChannel = 'Nguồn kích hoạt: AD nội bộ (cria.local) |AO: WIN10-ADBA';
+            state.winExpiry = 'Còn lại 176 ngày (Tự động gia hạn nội bộ)';
             state.winBios = 'Windows Home Single Language (BIOS OA3x)';
             state.items = [
-                { id: '1', name: 'Windows 11 Pro for Workstations', ver: '23H2', layer: 'Hệ điều hành (SLMGR)', cat: 'os', status: 'compliant', badge: 'CÓ BẢN QUYỀN — ĐÃ ACTIVE', detail: 'Kích hoạt chính thống bằng key MAK đuôi 9TQMX (BIOS gốc: Home Single Language).', foss: 'Hệ điều hành chính', fossId: '', canRemove: false },
-                { id: '2', name: 'Microsoft 365 Apps for Enterprise', ver: '16.0.17328', layer: 'Bộ văn phòng (Office)', cat: 'office', status: 'violation', badge: 'SAI KÊNH BẢN QUYỀN (Cao)', detail: 'Bộ cài Microsoft 365 nhưng kích hoạt bằng key 2019 VL MAK đuôi TVMDD.', foss: 'LibreOffice / OnlyOffice', fossId: 'libreoffice', canRemove: true },
-                { id: '3', name: 'Autodesk AutoCAD 2021', ver: '24.0.47', layer: 'Đồ họa / Kỹ thuật', cat: 'cad', status: 'violation', badge: 'CẦN THUÊ BAO HỢP LỆ (Cao)', detail: 'Phần mềm thương mại trọng điểm bắt buộc có tài khoản Autodesk thuê bao còn hạn.', foss: 'LibreCAD / FreeCAD', fossId: 'librecad', canRemove: true },
+                { id: '1', name: 'Windows 11 Pro for Workstations', ver: '23H2', layer: 'Hệ điều hành (SLMGR)', cat: 'os', status: 'compliant', badge: 'CÓ BẢN QUYỀN — AD NỘI BỘ (cria.local)', detail: 'Nguồn kích hoạt: AD nội bộ (cria.local) | AO: WIN10-ADBA | AO DN: CN=...,DC=cria,DC=local | Key cuối: 9TQMX | Sạch crack (0/5).', foss: 'Hệ điều hành chính', fossId: '', canRemove: false },
+                { id: '2', name: 'Microsoft Office Professional Plus 2019', ver: '16.0.10388', layer: 'Bộ văn phòng (Office)', cat: 'office', status: 'compliant', badge: 'BẢN QUYỀN AD NỘI BỘ (cria.local)', detail: 'Kích hoạt qua Active Directory (AD: cria.local) | AO: OFFICE2019KMS | AO DN: CN=00206-666-680326-0,CN=Activation Objects,CN=Microsoft SPP,CN=Services,CN=Configuration,DC=cria,DC=local | Key cuối: 6MWKP | Còn hạn: 176 ngày.', foss: 'LibreOffice / OnlyOffice', fossId: 'libreoffice', canRemove: true },
                 { id: '4', name: 'Autodesk AutoCAD LT 2022', ver: '28.1.51', layer: 'Đồ họa / Kỹ thuật', cat: 'cad', status: 'violation', badge: 'CẦN THUÊ BAO HỢP LỆ (Cao)', detail: 'Phần mềm thương mại trọng điểm bắt buộc có thuê bao Autodesk còn hạn.', foss: 'LibreCAD (2D)', fossId: 'librecad', canRemove: true },
                 { id: '5', name: 'Foxit PDF Editor', ver: '12.1.3', layer: 'Xử lý PDF thương mại', cat: 'cad', status: 'violation', badge: 'PHẦN MỀM TRẢ PHÍ', detail: 'Bản trả phí chưa có chứng từ license (khác bản Reader miễn phí).', foss: 'PDFsam Basic', fossId: 'pdfsam', canRemove: true },
                 { id: '6', name: 'WinRAR 6.02 (64-bit)', ver: '6.02', layer: 'Tiện ích hệ thống', cat: 'utility', status: 'warning', badge: 'PHẦN MỀM THƯƠNG MẠI', detail: 'Nên gỡ bỏ và sử dụng 7-Zip mã nguồn mở đã có sẵn trên máy.', foss: '7-Zip', fossId: '7zip', canRemove: true },
@@ -514,14 +1430,14 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-1">
                             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
-                                <span>✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG</span>
+                                <span>${esc(state.winHeadline || '✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG')}</span>
                             </div>
                             <div class="text-base font-extrabold text-emerald-950 pt-1">${esc(state.osName)} &bull; Máy: ${esc(state.hostName)}</div>
                             <div class="text-xs text-emerald-900">Bản quyền gốc BIOS/OEM: <strong>${esc(state.winBios)}</strong></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                             <div class="bg-white/80 border border-emerald-200 rounded-xl px-3 py-2">
-                                <div class="text-[11px] text-emerald-700 font-semibold">Kênh kích hoạt</div>
+                                <div class="text-[11px] text-emerald-700 font-semibold">Nguồn / Kênh kích hoạt</div>
                                 <div class="font-bold text-slate-900">${esc(state.winChannel)}</div>
                             </div>
                             <div class="bg-white/80 border border-emerald-200 rounded-xl px-3 py-2">
@@ -541,7 +1457,7 @@
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="space-y-1">
                             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
-                                <span>✕ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN (CHƯA ACTIVE / CẦN XỬ LÝ)</span>
+                                <span>${esc(state.winHeadline || '✕ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN (CHƯA ACTIVE / CẦN XỬ LÝ)')}</span>
                             </div>
                             <div class="text-base font-extrabold text-rose-950 pt-1">${esc(state.osName)} &bull; Máy: ${esc(state.hostName)}</div>
                             <div class="text-xs text-rose-900">Chi tiết: <strong>${esc(state.winChannel)}</strong> &bull; ${esc(state.winExpiry)}</div>
@@ -741,8 +1657,10 @@
         }
 
         function downloadDirectBat() {
-            const lines = JSON.parse(document.getElementById('directBatData').textContent);
-            const content = '\uFEFF' + lines.join('\r\n');
+            const rawText = document.getElementById('directBatData').textContent
+                .replace(/^\r?\n/, '')
+                .replace(/\r?\n[ \t]*$/, '');
+            const content = '\uFEFF' + rawText.replace(/\r?\n/g, '\r\n');
             const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -771,6 +1689,7 @@
                     state.hostName = data.hostName || 'MAY-TRAM-WINDOWS';
                     state.osName = data.osName || 'Windows OS';
                     state.winLicensed = data.winLicenseVerdict !== 'unlicensed';
+                    state.winHeadline = data.winBannerHeadline || (state.winLicensed ? '✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — ĐÃ ACTIVE CHÍNH THỐNG' : '✕ KẾT LUẬN WINDOWS: KHÔNG PHẢI BẢN QUYỀN');
                     state.winChannel = data.winLicenseDetail || 'Đã nạp từ máy trạm';
                     state.winExpiry = state.winLicensed ? 'Kích hoạt chính thống' : 'Chưa kích hoạt';
                     state.winBios = 'Kiểm tra trực tiếp từ máy trạm';
@@ -779,13 +1698,13 @@
                         name: it.name || 'Không rõ tên',
                         ver: it.version || 'N/A',
                         layer: it.layer || 'Phần mềm cài đặt',
-                        cat: it.category || 'unclassified',
-                        status: it.status || 'unclassified',
+                        cat: String(it.category || 'unclassified').trim().toLowerCase(),
+                        status: String(it.status || 'unclassified').trim().toLowerCase(),
                         badge: it.verdictBadge || 'Cần kiểm tra',
                         detail: it.evidence || '',
                         foss: it.fossAlt || 'Xem danh mục FOSS',
                         fossId: '',
-                        canRemove: it.category !== 'os'
+                        canRemove: String(it.category || '').trim().toLowerCase() !== 'os'
                     }));
                     refreshAll();
                     showToast(`Đã nạp kết quả kiểm tra của máy ${state.hostName} (${state.items.length} hạng mục)!`);
