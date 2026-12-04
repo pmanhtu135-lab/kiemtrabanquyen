@@ -30,7 +30,7 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-base sm:text-lg font-extrabold text-slate-900">IT License Auditor &amp; FOSS Migrator</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">v2.5 Direct GUI</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">v2.6 Direct GUI</span>
                     </div>
                     <p class="text-xs text-slate-500">Kiểm tra bản quyền Windows, Office, AutoCAD, WinRAR, Foxit &bull; Phát triển bởi: <strong class="text-blue-600">pmanhtu135@gmail.com</strong></p>
                 </div>
@@ -57,11 +57,11 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div class="space-y-2 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-                        <span>Ứng dụng Windows độc lập (Không cần cài đặt)</span>
+                        <span>Ứng dụng Windows độc lập (Đã sửa lỗi cú pháp &amp; tự động Unblock)</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Rà Soát Bản Quyền Trực Tiếp &amp; Chuyển Đổi Mã Nguồn Mở</h2>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Tải tệp <strong>AuditBanQuyen_Direct.bat</strong> để mở giao diện kiểm tra trực tiếp trên Windows 10/11: xác định rõ Windows &amp; Office đang kích hoạt qua <strong>AD nội bộ (tên miền)</strong> hay <strong>địa chỉ máy chủ KMS nào</strong>, gỡ bỏ phần mềm vi phạm, cài FOSS thay thế và xuất <code>ket_qua_quet_may.json</code>.
+                        Tải tệp <strong>AuditBanQuyen_Direct.bat</strong> để mở giao diện kiểm tra trực tiếp trên Windows 10/11: xác định rõ Windows &amp; Office đang kích hoạt qua <strong>AD nội bộ (tên miền)</strong> hay <strong>địa chỉ máy chủ KMS nào</strong>, kích hoạt bản quyền nội bộ 1-chạm, gỡ bỏ phần mềm vi phạm và xuất <code>ket_qua_quet_may.json</code>.
                     </p>
                 </div>
 
@@ -83,7 +83,7 @@
             <div class="bg-slate-950/60 border border-amber-400/30 rounded-2xl p-4 text-xs text-slate-200 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="font-bold text-amber-300 flex items-center gap-1.5">
-                        <span>Hướng dẫn mở khóa (Unblock) khi Windows báo "Your Internet security settings prevented one or more files from being opened":</span>
+                        <span>Hướng dẫn mở khóa (Unblock) nếu Windows báo "Your Internet security settings prevented one or more files from being opened":</span>
                     </div>
                     <button onclick="copyUnblockCmd()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] cursor-pointer">
                         Sao chép lệnh PowerShell Unblock
@@ -96,7 +96,7 @@
                     </div>
                     <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
                         <strong class="text-white block mb-0.5">Cách 2 (Lệnh PowerShell):</strong>
-                        Mở PowerShell và chạy: <code class="text-emerald-300">Unblock-File -Path "$HOME\Desktop\AuditBanQuyen_Direct.bat"</code> (hoặc đường dẫn ổ <code>E:\Desktop\...</code>).
+                        Mở PowerShell và chạy: <code class="text-emerald-300">Unblock-File -Path "$HOME\Downloads\AuditBanQuyen_Direct.bat"</code> (hoặc <code>Desktop</code> / <code>E:\Desktop</code>).
                     </div>
                     <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
                         <strong class="text-white block mb-0.5">Cách 3 (Desktop trên ổ E:\):</strong>
@@ -209,7 +209,7 @@
     <!-- Chân trang -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>IT License Auditor &amp; FOSS Migrator v2.5</span>
+            <span>IT License Auditor &amp; FOSS Migrator v2.6</span>
             <span>Người phát triển: <strong class="text-slate-800">pmanhtu135@gmail.com</strong></span>
         </div>
     </footer>
@@ -254,18 +254,19 @@
     <!-- Thông báo nổi -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold"></div>
 
-    <!-- Dữ liệu kịch bản AuditBanQuyen_Direct.bat (Lưu dạng text/plain tránh lỗi escape JSON) -->
+    <!-- Dữ liệu kịch bản AuditBanQuyen_Direct.bat (Lưu dạng text/plain hoàn chỉnh) -->
     <script id="directBatData" type="text/plain">
 @echo off
 chcp 65001 >nul
 title IT License Auditor & FOSS Migrator - AuditBanQuyen_Direct
 set "BAT_SELF=%~f0"
 
-powershell -NoProfile -STA -Command "try { $lines = [System.IO.File]::ReadAllLines($env:BAT_SELF, [System.Text.Encoding]::UTF8); $idx = [Array]::IndexOf($lines, '###PS_START###'); if ($idx -lt 0) { throw 'Khong tim thay ma nguon giao dien.' }; $code = ($lines[($idx+1)..($lines.Length-1)] -join [Environment]::NewLine); [ScriptBlock]::Create($code).Invoke() } catch { Write-Host '[LOI]' $_.Exception.Message -ForegroundColor Red; exit 1 }"
+powershell -NoProfile -Command "try { Unblock-File -LiteralPath $env:BAT_SELF -ErrorAction SilentlyContinue } catch {}" >nul 2>&1
+powershell -NoProfile -STA -Command "try { $lines = [System.IO.File]::ReadAllLines($env:BAT_SELF, [System.Text.Encoding]::UTF8); $idx = [Array]::IndexOf($lines, '###PS_START###'); if ($idx -lt 0) { throw 'Khong tim thay ma nguon giao dien.' }; $code = ($lines[($idx+1)..($lines.Length-1)] -join [Environment]::NewLine); [ScriptBlock]::Create($code).Invoke() } catch { Write-Host '[LOI CHI TIET]' $_.Exception.Message -ForegroundColor Red; if ($_.Exception.InnerException) { Write-Host $_.Exception.InnerException.Message -ForegroundColor Yellow }; exit 1 }"
 if errorlevel 1 (
     echo.
-    echo [LOI] Khong the khoi tao giao dien kiem tra. Vui long tich Unblock trong Properties hoac chay Run as administrator.
-    pause
+    echo [LOI] Khong the khoi tao giao dien kiem tra. Nhan phim bat ky de dong...
+    pause >nul
 )
 goto :EOF
 ###PS_START###
@@ -373,9 +374,7 @@ function Get-WindowsActivationDetails {
     }
 
     $kmsCombined = "$regKmsName $kmsIp".ToLower()
-    $isFakeKms = $false
     if ($kmsCombined -match 'msguides|digiboy|s8\.uk\.to|lotro|kms8|kms9|kmspico|chinapyg|v0v\.bid|03k\.org|franklv|imouto|xincheng|xykz|cy2617|meu\.cloud|127\.0\.0\.|localhost|0\.0\.0\.0|10\.0\.0\.246|10\.3\.0\.') {
-        $isFakeKms = $true
         $crackFound = $true
         [void]$crackReasons.Add("May chu KMS gia lap ($regKmsName $kmsIp)".Trim())
     }
@@ -1185,7 +1184,7 @@ $btnActivateWin.Add_Click({
     $kmsHost = 'kms.cria.local'
 
     $confirmAct = [System.Windows.Forms.MessageBox]::Show(
-        "Thực hiện kích hoạt bản quyền Windows theo cấu hình nội bộ:`r`n- Product Key (GVLK): $kmsKey`r`n- Máy chủ KMS nội bộ: $kmsHost`r`n`r`n(Nếu xảy ra lỗi, hệ thống sẽ tự động chạy slmgr /upk và slmgr /rearm)`r`nBạn có muốn tiếp tục không?",
+        "Thực hiện kích hoạt bản quyền Windows theo cấu hình nội bộ (tự động dọn cấu hình KMS & tác vụ bẻ khóa cũ nếu có):`r`n- Product Key (GVLK): $kmsKey`r`n- Máy chủ KMS nội bộ: $kmsHost`r`n`r`n(Nếu xảy ra lỗi, hệ thống sẽ tự động chạy slmgr /upk và slmgr /rearm)`r`nBạn có muốn tiếp tục không?",
         'Kích Hoạt Bản Quyền Windows Nội Bộ',
         'YesNo',
         'Question'
@@ -1194,6 +1193,22 @@ $btnActivateWin.Add_Click({
 
     $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
     $logList = New-Object System.Collections.ArrayList
+
+    $ifeoKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SppExtComObj.exe'
+    if (Test-Path $ifeoKey) {
+        Remove-Item -Path $ifeoKey -Recurse -Force -ErrorAction SilentlyContinue
+        [void]$logList.Add('[Dọn dẹp] Đã xóa khóa can thiệp IFEO SppExtComObj.exe')
+    }
+    try {
+        $oldTasks = Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'AutoKMS|KMSpico|HWID|SppExtComObj' }
+        foreach ($tk in $oldTasks) {
+            Unregister-ScheduledTask -TaskName $tk.TaskName -Confirm:$false -ErrorAction SilentlyContinue
+            [void]$logList.Add("[Dọn dẹp] Đã gỡ tác vụ ngầm: $($tk.TaskName)")
+        }
+    } catch {}
+
+    $null = Invoke-SlmgrStep -SlmgrArgs @('/ckms')
+    [void]$logList.Add('[0] slmgr /ckms -> Đã xóa địa chỉ máy chủ KMS cũ')
 
     $step1 = Invoke-SlmgrStep -SlmgrArgs @('/ipk', $kmsKey)
     [void]$logList.Add("[1] slmgr /ipk $kmsKey -> $($step1.Output)")
@@ -1295,7 +1310,7 @@ $btnActivateOffice.Add_Click({
     $officeKmsPort = '1688'
 
     $confirmOff = [System.Windows.Forms.MessageBox]::Show(
-        "Thực hiện kích hoạt Microsoft Office theo cấu hình KMS nội bộ:`r`n- Thư mục Office: $officeDir`r`n- Product Key (GVLK): $officeKey`r`n- Máy chủ KMS nội bộ: ${officeKmsHost}:${officeKmsPort}`r`n`r`nBạn có muốn tiếp tục không?",
+        "Thực hiện kích hoạt Microsoft Office theo cấu hình KMS nội bộ (tự động gỡ toàn bộ key Office cũ & dọn crack Ohook nếu có):`r`n- Thư mục Office: $officeDir`r`n- Product Key (GVLK): $officeKey`r`n- Máy chủ KMS nội bộ: ${officeKmsHost}:${officeKmsPort}`r`n`r`nBạn có muốn tiếp tục không?",
         'Kích Hoạt Microsoft Office Nội Bộ',
         'YesNo',
         'Question'
@@ -1310,25 +1325,48 @@ $btnActivateOffice.Add_Click({
         Set-Location -Path $officeDir
         [void]$logList.Add("[Thư mục] cd /d `"$officeDir`"")
 
+        foreach ($oDir in @("$env:ProgramFiles\Microsoft Office", "${env:ProgramFiles(x86)}\Microsoft Office")) {
+            if (Test-Path $oDir) {
+                $ohookFiles = Get-ChildItem -Path $oDir -Filter 'sppc.dll' -Recurse -ErrorAction SilentlyContinue
+                foreach ($hf in $ohookFiles) {
+                    Remove-Item -Path $hf.FullName -Force -ErrorAction SilentlyContinue
+                    [void]$logList.Add("[Dọn crack Ohook] Đã gỡ tệp giả mạo: $($hf.FullName)")
+                }
+            }
+        }
+
+        $dstatusOut = & cscript //nologo "$osppFile" /dstatus 2>$null
+        $detectedKeys = New-Object System.Collections.Generic.HashSet[string]
+        [void]$detectedKeys.Add('6MWKP')
+        foreach ($line in $dstatusOut) {
+            if ($line -match 'Last 5 characters of installed product key:\s*([A-Z0-9]{5})') {
+                [void]$detectedKeys.Add($Matches[1].ToUpper())
+            }
+        }
+        foreach ($oldK in $detectedKeys) {
+            $unRes = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/unpkey:$oldK"
+            if ($unRes.Success -or ($unRes.Output -match '(?i)successful')) {
+                [void]$logList.Add("[Gỡ key cũ] ospp.vbs /unpkey:$oldK -> Đã gỡ thành công")
+            }
+        }
+
+        $null = Invoke-OsppStep -OsppPath $osppFile -OsppArg '/remhst'
+        [void]$logList.Add('[Dọn KMS cũ] ospp.vbs /remhst -> Đã xóa máy chủ KMS cũ')
+
         $s1 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/setprt:$officeKmsPort"
         [void]$logList.Add("[1] ospp.vbs /setprt:$officeKmsPort -> $($s1.Output)")
 
-        $null = Invoke-OsppStep -OsppPath $osppFile -OsppArg '/unpkey:6MWKP'
-        [void]$logList.Add("[2] ospp.vbs /unpkey:6MWKP -> Đã xử lý key cũ (nếu có)")
-
         $s3 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/inpkey:$officeKey"
-        [void]$logList.Add("[3] ospp.vbs /inpkey:$officeKey -> $($s3.Output)")
+        [void]$logList.Add("[2] ospp.vbs /inpkey:$officeKey -> $($s3.Output)")
 
         $s4 = Invoke-OsppStep -OsppPath $osppFile -OsppArg "/sethst:$officeKmsHost"
-        [void]$logList.Add("[4] ospp.vbs /sethst:$officeKmsHost -> $($s4.Output)")
+        [void]$logList.Add("[3] ospp.vbs /sethst:$officeKmsHost -> $($s4.Output)")
 
         $s5 = Invoke-OsppStep -OsppPath $osppFile -OsppArg '/act'
-        [void]$logList.Add("[5] ospp.vbs /act -> $($s5.Output)")
+        [void]$logList.Add("[4] ospp.vbs /act -> $($s5.Output)")
 
-        $isActivated = $s5.Success -and ($s5.Output -match '(?i)Product activation successful')
         $form.Cursor = [System.Windows.Forms.Cursors]::Default
-
-        if ($isActivated) {
+        if ($s5.Success -or ($s5.Output -match '(?i)Product activation successful')) {
             [System.Windows.Forms.MessageBox]::Show(
                 "KÍCH HOẠT MICROSOFT OFFICE THÀNH CÔNG!`r`n`r`n$($logList -join "`r`n")",
                 'Kích Hoạt Office Thành Công',
@@ -1337,20 +1375,22 @@ $btnActivateOffice.Add_Click({
             ) | Out-Null
         } else {
             [System.Windows.Forms.MessageBox]::Show(
-                "QUÁ TRÌNH KÍCH HOẠT OFFICE CHƯA HOÀN TẤT — CHI TIẾT NHẬT KÝ:`r`n`r`n$($logList -join "`r`n")",
-                'Cảnh Báo Kích Hoạt Office',
+                "KẾT QUẢ THỰC THI KÍCH HOẠT OFFICE:`r`n`r`n$($logList -join "`r`n")",
+                'Thông Báo Kích Hoạt Office',
                 'OK',
                 'Warning'
             ) | Out-Null
         }
         Refresh-AuditUI
+    } catch {
+        $form.Cursor = [System.Windows.Forms.Cursors]::Default
+        [System.Windows.Forms.MessageBox]::Show("Lỗi khi kích hoạt Office: $($_.Exception.Message)", 'Lỗi', 'OK', 'Error') | Out-Null
     } finally {
         Set-Location -Path $prevDir
-        $form.Cursor = [System.Windows.Forms.Cursors]::Default
     }
 })
 
-$form.Add_Shown({ Refresh-AuditUI })
+Refresh-AuditUI
 [void]$form.ShowDialog()
     </script>
 
@@ -1397,7 +1437,7 @@ $form.Add_Shown({ Refresh-AuditUI })
             state.osName = 'Windows 11 Pro for Workstations';
             state.winLicensed = true;
             state.winHeadline = '✓ KẾT LUẬN WINDOWS: CÓ BẢN QUYỀN — KÍCH HOẠT QUA AD NỘI BỘ (Miền: cria.local)';
-            state.winChannel = 'Nguồn kích hoạt: AD nội bộ (cria.local) |AO: WIN10-ADBA';
+            state.winChannel = 'Nguồn kích hoạt: AD nội bộ (cria.local) | AO: WIN10-ADBA';
             state.winExpiry = 'Còn lại 176 ngày (Tự động gia hạn nội bộ)';
             state.winBios = 'Windows Home Single Language (BIOS OA3x)';
             state.items = [
@@ -1670,11 +1710,11 @@ $form.Add_Shown({ Refresh-AuditUI })
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 30000);
-            showToast('Đang tải AuditBanQuyen_Direct.bat! Nhớ tích Unblock trong Properties trước khi chạy.');
+            showToast('Đang tải AuditBanQuyen_Direct.bat! Nếu Windows chặn Internet Security, hãy tích Unblock trong Properties.');
         }
 
         function copyUnblockCmd() {
-            copyText('Unblock-File -Path "$HOME\\Desktop\\AuditBanQuyen_Direct.bat"', 'Đã sao chép lệnh Unblock-File! Dán vào PowerShell và nhấn Enter.');
+            copyText('Unblock-File -Path "$HOME\\Downloads\\AuditBanQuyen_Direct.bat"', 'Đã sao chép lệnh Unblock-File! Dán vào PowerShell và nhấn Enter.');
         }
 
         function handleJsonImport(e) {
